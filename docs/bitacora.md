@@ -44,3 +44,4 @@
 - Lección: medir con la regla y **comprobar contra la imagen**. Una primera medida (6,5 × 4,5) no cuadraba con el tamaño de los cubos en la foto.
 
 ![Recuadro central](media/a2_recuadro_central.jpg) ![Zonas de depósito](media/a2_zonas_deposito.jpg)
+- **Zonas de depósito corregidas:** la primera versión salía desplazada (caja recta sobre una imagen en perspectiva, y las rayas azul oscuro casi invisibles). Nuevo método: **vista cenital** (se «endereza» la imagen con la homografía, de modo que los recuadros quedan cuadrados) + búsqueda de un contorno de cuadrado de 5,0 × 4,8 cm. Amarillo, rojo y verde detectados; azul por simetría (coincide con lo que se ve en la vista cenital).

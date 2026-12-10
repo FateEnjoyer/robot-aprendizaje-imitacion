@@ -40,45 +40,37 @@
   ],
   "zonas": {
     "amarillo": {
-      "centro_px": [
-        136.5,
-        83.0
-      ],
       "centro_cm": [
         -5.6,
-        -2.01
-      ]
+        -2.0
+      ],
+      "metodo": "detectado (vista cenital + plantilla de cuadrado)"
     },
     "rojo": {
-      "centro_px": [
-        125.0,
-        164.5
-      ],
       "centro_cm": [
-        -5.66,
-        4.72
-      ]
-    },
-    "azul": {
-      "centro_px": [
-        484.5,
-        82.0
+        -5.6,
+        4.6
       ],
-      "centro_cm": [
-        21.55,
-        -1.88
-      ]
+      "metodo": "detectado (vista cenital + plantilla de cuadrado)"
     },
     "verde": {
-      "centro_px": [
-        497.5,
-        162.5
-      ],
       "centro_cm": [
-        21.6,
-        4.82
-      ]
+        21.5,
+        4.7
+      ],
+      "metodo": "detectado (vista cenital + plantilla de cuadrado)"
+    },
+    "azul": {
+      "centro_cm": [
+        21.5,
+        -2.0
+      ],
+      "metodo": "por simetría (x del verde, y del amarillo): rayas azul oscuro casi invisibles; coincide con la imagen cenital (≈21,55, −1,95)"
     }
   },
-  "nota": "Origen = esquina superior izquierda del recuadro blanco central; X a la derecha, Y hacia abajo (cm). Imagen de la c\u00e1mara de arriba, 640x480, exposici\u00f3n autom\u00e1tica. Tapete pegado a la mesa el 10-dic."
+  "nota": "Origen = esquina superior izquierda del recuadro blanco central; X a la derecha, Y hacia abajo (cm). Imagen de la cámara de arriba, 640x480, exposición automática. Tapete pegado a la mesa el 10-dic. Zonas recalculadas el 10-dic en vista cenital (la 1ª versión, por caja en la imagen original, salía desplazada).",
+  "zona_lado_cm": [
+    5.0,
+    4.8
+  ]
 }
