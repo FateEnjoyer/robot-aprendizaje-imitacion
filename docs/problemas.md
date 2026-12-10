@@ -66,7 +66,3 @@ Formato: **síntoma** → causa → solución.
 ### Servo de repuesto: faltan motores en el bus
 - **Causa:** el repuesto trae el ID de otro motor y choca con él.
 - **Solución:** `setup_motor` con solo ese motor conectado. Luego calibración «híbrida»: mantener los valores de los demás motores y calibrar solo el nuevo, porque recalibrar entero desplaza todas las articulaciones respecto al entrenamiento.
-
-### Instalación de VS Code colgada
-- **Causa:** el paquete `.deb` pregunta (debconf) si añadir el repositorio de Microsoft, y sin terminal se queda esperando para siempre.
-- **Solución:** matar el proceso que pregunta y ejecutar `DEBIAN_FRONTEND=noninteractive dpkg --configure -a`.
