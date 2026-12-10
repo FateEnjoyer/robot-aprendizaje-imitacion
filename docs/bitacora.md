@@ -40,3 +40,7 @@
 - **Exposición de la cámara de arriba para visión:** barrido de valores manuales; con **30** no hay caras quemadas y se detectan los 5 colores enteros. ⚠️ Solo para la ruta clásica: ACT y SmolVLA se entrenaron con esa cámara en **automático**, y la exposición manual se queda puesta al cerrar el programa. El visor (`scripts/vision/ver_deteccion.py`, en vivo en el navegador) la devuelve a automático al salir.
 
 ![Detección con exposición 30](media/a1_exposicion_30.jpg)
+- **A2, primera parte: de píxeles a centímetros del tapete.** Tapete pegado a la mesa. Se detectan las 4 esquinas del recuadro blanco central (ajustando una recta a cada lado e intersectándolas) y, con su medida real (**16 × 10,5 cm**), se calcula la homografía. Las 4 zonas de depósito quedan guardadas en cm en `calibracion/tapete.json` (salen simétricas, lo que confirma la calibración). La segunda parte (tapete → robot) va con la A3.
+- Lección: medir con la regla y **comprobar contra la imagen**. Una primera medida (6,5 × 4,5) no cuadraba con el tamaño de los cubos en la foto.
+
+![Recuadro central](media/a2_recuadro_central.jpg) ![Zonas de depósito](media/a2_zonas_deposito.jpg)

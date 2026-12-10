@@ -1,0 +1,84 @@
+{
+  "homografia_px_a_cm": [
+    [
+      0.0830819324141943,
+      0.0060555345672155215,
+      -17.83802999501289
+    ],
+    [
+      0.0007094531959825743,
+      0.09258372495774894,
+      -9.932956257059358
+    ],
+    [
+      -1.8089206989992823e-05,
+      0.0008754572057732418,
+      1.0
+    ]
+  ],
+  "recuadro_cm": [
+    16.0,
+    10.5
+  ],
+  "esquinas_px": [
+    [
+      207.0,
+      105.69999694824219
+    ],
+    [
+      415.79998779296875,
+      104.0999984741211
+    ],
+    [
+      428.79998779296875,
+      240.39999389648438
+    ],
+    [
+      197.0,
+      242.89999389648438
+    ]
+  ],
+  "zonas": {
+    "amarillo": {
+      "centro_px": [
+        136.5,
+        83.0
+      ],
+      "centro_cm": [
+        -5.6,
+        -2.01
+      ]
+    },
+    "rojo": {
+      "centro_px": [
+        125.0,
+        164.5
+      ],
+      "centro_cm": [
+        -5.66,
+        4.72
+      ]
+    },
+    "azul": {
+      "centro_px": [
+        484.5,
+        82.0
+      ],
+      "centro_cm": [
+        21.55,
+        -1.88
+      ]
+    },
+    "verde": {
+      "centro_px": [
+        497.5,
+        162.5
+      ],
+      "centro_cm": [
+        21.6,
+        4.82
+      ]
+    }
+  },
+  "nota": "Origen = esquina superior izquierda del recuadro blanco central; X a la derecha, Y hacia abajo (cm). Imagen de la c\u00e1mara de arriba, 640x480, exposici\u00f3n autom\u00e1tica. Tapete pegado a la mesa el 10-dic."
+}
