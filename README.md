@@ -42,6 +42,7 @@ Las cámaras se identifican por **puerto USB del portátil** (pinza = puerto 2, 
 
 - [Bitácora](docs/bitacora.md): avances por fecha.
 - [Problemas y soluciones](docs/problemas.md): lo que falló, por qué y cómo se arregló.
+- [De ACT a SmolVLA](docs/smolvla.md): por qué hace falta un modelo VLA para elegir cubos por color, cómo funciona y cómo se usa.
 
 ## Próximos pasos
 

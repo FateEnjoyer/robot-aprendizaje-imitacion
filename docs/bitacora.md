@@ -26,3 +26,6 @@
 - Las cámaras pasan a identificarse por puerto USB (se habían intercambiado al cambiarlas de puerto).
 - Grabado el vídeo de demostración (`docs/media/demo_cubo_rojo.mp4`): ciclo completo, de coger el bloque a dejarlo en el recuadro.
 - VS Code instalado como entorno de trabajo y repositorio creado.
+- **Siguiente fase decidida:** varios cubos de colores y elegir por orden de texto. ACT no lee la orden, así que se pasa a un modelo VLA. Comparados SmolVLA, pi0 y pi0.5 con su documentación: se elige **SmolVLA**, que se puede afinar y ejecutar con el material disponible y está preentrenado con brazos SO-100. pi0.5 queda para más adelante. Detalles en [smolvla.md](smolvla.md).
+- Propuesto en las prácticas: probar SmolVLA con el dataset del cubo rojo antes de grabar colores (experimento 1).
+- Instalado el extra `lerobot[smolvla]==0.7.0` (0.7.0 es la última versión publicada).
