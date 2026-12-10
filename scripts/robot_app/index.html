@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robots SO-101</title>
+<style>
+  :root{--bg:#0f1115;--panel:#171a21;--line:#262a33;--text:#e6e8ec;--mute:#8b919c;--rojo:#e5484d;--verde:#30a46c;--amar:#f5a524;--azul:#3e7bfa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,sans-serif}
+  header{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line)}
+  header h1{font-size:17px;margin:0;font-weight:600}
+  .pill{font-size:12px;padding:3px 10px;border-radius:99px;background:var(--line);color:var(--mute)}
+  main{display:grid;grid-template-columns:1fr 320px;gap:16px;padding:16px 20px}
+  .banner{border-radius:12px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);margin-bottom:12px;min-height:72px}
+  .banner .fase{font-size:26px;font-weight:700;letter-spacing:.5px}
+  .banner .sub{color:var(--mute);font-size:14px}
+  .banner .reloj{font-size:34px;font-variant-numeric:tabular-nums;font-weight:700}
+  .banner.grabando{background:var(--rojo);border-color:var(--rojo)} .banner.grabando .sub{color:#fff}
+  .banner.recolocar{background:var(--verde);border-color:var(--verde)} .banner.recolocar .sub{color:#fff}
+  .banner.practicando{background:var(--azul);border-color:var(--azul)} .banner.practicando .sub{color:#fff}
+  .banner.error{background:#5a1d1f;border-color:var(--rojo)}
+  .cams{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cam{background:#000;border-radius:10px;overflow:hidden;border:1px solid var(--line);position:relative;aspect-ratio:4/3}
+  .cam img{width:100%;height:100%;object-fit:contain;display:block}
+  .cam span{position:absolute;left:8px;top:8px;background:#000a;padding:2px 8px;border-radius:6px;font-size:12px}
+  .botones{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;background:var(--line);color:var(--text)}
+  button:disabled{opacity:.35;cursor:default}
+  button.rec{background:var(--rojo);color:#fff} button.ok{background:var(--verde);color:#fff} button.pr{background:var(--azul);color:#fff}
+  kbd{font-size:11px;background:#0006;border-radius:4px;padding:1px 5px;margin-left:6px;font-weight:400}
+  aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;align-self:start}
+  aside h2{font-size:14px;margin:0 0 10px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+  label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+  input{width:100%;font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  .fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ds{margin-top:16px;font-size:13px;color:var(--mute)} .ds b{color:var(--text)}
+  pre{background:#0008;border-radius:8px;padding:10px;font-size:11px;max-height:180px;overflow:auto;white-space:pre-wrap;color:var(--mute);margin-top:12px}
+  .nota{font-size:12px;color:var(--mute);margin-top:8px}
+</style>
+</head>
+<body>
+<header><h1>Robots SO-101</h1><span class="pill" id="pill">listo</span></header>
+<main>
+  <section>
+    <div class="banner" id="banner">
+      <div><div class="fase" id="fase">Vista previa</div><div class="sub" id="sub">Cámaras en directo. Ajusta y pulsa Grabar o Practicar.</div></div>
+      <div class="reloj" id="reloj"></div>
+    </div>
+    <div class="cams">
+      <div class="cam"><img src="/stream/pinza" alt="Cámara de la pinza"><span>Pinza</span></div>
+      <div class="cam"><img src="/stream/arriba" alt="Cámara de arriba"><span>Arriba</span></div>
+    </div>
+    <div class="botones">
+      <button class="rec" id="bRec">● Grabar</button>
+      <button class="pr" id="bPr">Practicar (sin grabar)</button>
+      <button class="ok" id="bNext">Siguiente <kbd>→</kbd></button>
+      <button id="bRedo">Repetir <kbd>←</kbd></button>
+      <button id="bStop">Parar <kbd>Esc</kbd></button>
+    </div>
+    <div class="nota">Las teclas → ← Esc funcionan también con otra ventana delante.</div>
+    <pre id="log" hidden></pre>
+  </section>
+  <aside>
+    <h2>Ajustes</h2>
+    <label for="dataset">Dataset (carpeta en ~/datasets)</label><input id="dataset">
+    <label for="tarea">Tarea</label><input id="tarea">
+    <div class="fila">
+      <div><label for="episodios">Episodios a grabar</label><input id="episodios" type="number" min="1"></div>
+      <div><label for="duracion">Duración (s)</label><input id="duracion" type="number" min="3"></div>
+    </div>
+    <div class="fila">
+      <div><label for="fps">FPS</label><input id="fps" type="number" min="5" max="30"></div>
+      <div><label for="exposicion">Exposición pinza</label><input id="exposicion" type="number" min="3" max="2000"></div>
+    </div>
+    <div class="nota">Tras cada episodio espera a que pulses Siguiente para empezar el próximo. Si el dataset ya existe, continúa donde lo dejaste.</div>
+    <div class="ds" id="ds"></div>
+  </aside>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const campos = ["dataset","tarea","episodios","duracion","fps","exposicion"];
+let conf = null, st = null;
+const post = (u, d) => fetch(u, {method:"POST", body: JSON.stringify(d||{})}).then(r => r.json());
+
+campos.forEach(k => $(k).addEventListener("change", () => {
+  const d = {}; campos.forEach(c => d[c] = ["dataset","tarea"].includes(c) ? $(c).value.trim() : Number($(c).value));
+  post("/api/config", d);
+}));
+$("bRec").onclick = () => post("/api/start", {mode:"rec"}).then(r => r.error && alert(r.error));
+$("bPr").onclick = () => post("/api/start", {mode:"practice"}).then(r => r.error && alert(r.error));
+$("bNext").onclick = () => post("/api/cmd", {cmd:"next"});
+$("bRedo").onclick = () => post("/api/cmd", {cmd:"redo"});
+$("bStop").onclick = () => post("/api/cmd", {cmd:"stop"});
+
+const FASES = {
+  conectando: ["Conectando…", "Arrancando brazos y cámaras."],
+  grabando:   ["● GRABANDO", "Mueve el robot mirando las cámaras."],
+  recolocar:  ["RECOLOCA el bloque", "Cuando esté listo pulsa Siguiente (→)."],
+  repetir:    ["Repetir", "Se descarta el episodio."],
+  guardando:  ["Guardando…", "Codificando vídeos, no desconectes nada."],
+  practicando:["Practicando", "Teleoperación sin grabar. Pulsa Parar para salir."],
+  terminado:  ["Terminado", "Vuelve la vista previa en unos segundos."],
+  error:      ["Error", "Mira el registro de abajo."],
+};
+
+async function tick(){
+  try { st = await (await fetch("/api/state")).json(); } catch(e) { return; }
+  if (!conf) { conf = st.conf; campos.forEach(k => $(k).value = conf[k]); }
+  const s = st.status || {}, run = st.running;
+  let fase = run ? (s.phase || "conectando") : (st.exit ? "error" : "vista");
+  if (!run && s.phase === "terminado") fase = "vista";
+  const [t, sub] = FASES[fase] || ["Vista previa", "Cámaras en directo. Ajusta y pulsa Grabar o Practicar."];
+  $("banner").className = "banner " + fase;
+  let ep = (run && st.mode === "rec" && s.episode) ? `Episodio ${s.episode}${s.total ? " de " + s.total : ""} · ` : "";
+  $("fase").textContent = t; $("sub").textContent = ep + sub;
+  if (fase === "grabando" && conf) {
+    const quedan = Math.max(0, conf.duracion - (Date.now()/1000 - s.t));
+    $("reloj").textContent = quedan.toFixed(0) + " s";
+  } else $("reloj").textContent = "";
+  $("pill").textContent = run ? (st.mode === "rec" ? "grabando sesión" : "practicando") : "listo";
+  const rec = run && st.mode === "rec";
+  $("bRec").disabled = run; $("bPr").disabled = run;
+  $("bNext").disabled = !rec; $("bRedo").disabled = !rec; $("bStop").disabled = !run;
+  campos.forEach(k => $(k).disabled = run);
+  $("ds").innerHTML = st.datasets.length ? "Datasets: " + st.datasets.map(d => `<b>${d.name}</b> (${d.episodes} ep)`).join(", ") : "Aún no hay datasets.";
+  const showLog = fase === "error" || fase === "conectando";
+  $("log").hidden = !showLog || !st.log; $("log").textContent = st.log || "";
+}
+setInterval(tick, 400); tick();
+
+// Si una cámara se corta, la vuelve a conectar sola
+document.querySelectorAll(".cam img").forEach(img => {
+  const base = img.getAttribute("src");
+  const reconectar = () => setTimeout(() => img.src = base + "?t=" + Date.now(), 800);
+  img.addEventListener("error", reconectar);
+  setInterval(() => { if (!img.complete || img.naturalWidth === 0) reconectar(); }, 4000);
+});
+// Cada vez que empieza o termina una grabación/práctica, reconecta las cámaras
+let ultimo = null;
+setInterval(() => {
+  if (!st) return;
+  if (ultimo !== null && ultimo !== st.running)
+    document.querySelectorAll(".cam img").forEach(img => img.src = img.getAttribute("src").split("?")[0] + "?t=" + Date.now());
+  ultimo = st.running;
+}, 500);
+</script>
+</body>
+</html>

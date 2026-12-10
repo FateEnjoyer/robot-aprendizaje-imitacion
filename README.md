@@ -1,0 +1,51 @@
+# Robot por aprendizaje por imitación (SO-101 + LeRobot)
+
+Brazo robótico **SO-101** que aprende una tarea copiando demostraciones humanas: se teleopera con un segundo brazo (maestro), se graban los episodios con dos cámaras, se entrena una red neuronal (**ACT**) y el robot repite la tarea solo.
+
+**Tarea actual:** coger el bloque rojo y dejarlo en el recuadro de borde rojo.
+**Estado (10-dic-2026):** el modelo completa la tarea de forma autónoma y con movimiento fluido.
+
+![El SO-101 coge el bloque rojo y lo deja en el recuadro, solo](docs/media/demo_cubo_rojo.gif)
+
+*Ejecución autónoma del modelo (GIF a velocidad ×2). [Vídeo completo a velocidad real](docs/media/demo_cubo_rojo.mp4).*
+
+## Material
+
+| Pieza | Detalle |
+|---|---|
+| Brazos | 2 × SO-101: seguidor (`bravo_follower`) y maestro (`bravo_leader`), servos Feetech, USB serie CH343 |
+| Cámaras | 2 × USB2.0_CAM1 (Sonix): **pinza** (en la muñeca) y **arriba** (vista cenital), 640×480 MJPG a 30 fps |
+| Ordenador | Portátil Acer Nitro, RTX 4060 Laptop 8 GB, Ubuntu 24.04 |
+| Software | LeRobot 0.7.0 (entorno conda `lerobot`, Python 3.12) |
+| Entrenamiento | Hugging Face Jobs (GPU en la nube) |
+
+## Datos y modelo
+
+- Dataset: [`Panchesco4/so101_bloque_rojo`](https://huggingface.co/datasets/Panchesco4/so101_bloque_rojo) (40 episodios de 20 s, 30 fps)
+- Modelo: [`Panchesco4/act_bloque_rojo`](https://huggingface.co/Panchesco4/act_bloque_rojo) (ACT, 20 000 pasos, lote 8)
+
+## Uso rápido
+
+```bash
+bash scripts/calibrar.sh              # solo si se recalibran los brazos
+bash scripts/practicar.sh             # teleoperar viendo las cámaras, sin grabar
+bash scripts/grabar_bloque.sh 40      # grabar episodios (continúa si ya hay)
+bash scripts/entrenamiento/entrenar_en_hf.sh   # entrenar en la nube (config arriba del script)
+bash scripts/probar_modelo.sh final 0 # ejecutar el modelo (0 = sin límite de tiempo; Ctrl+C para parar)
+bash scripts/robot_app/app.sh         # app web: cámaras en vivo + botones (http://127.0.0.1:8765)
+```
+
+`scripts/robots_comun.sh` reúne los puertos de los brazos, las cámaras y la tarea; lo cargan todos los demás.
+Las cámaras se identifican por **puerto USB del portátil** (pinza = puerto 2, arriba = puerto 4), no por `/dev/videoN`.
+
+## Documentación
+
+- [Bitácora](docs/bitacora.md): avances por fecha.
+- [Problemas y soluciones](docs/problemas.md): lo que falló, por qué y cómo se arregló.
+
+## Próximos pasos
+
+1. Medir el porcentaje de éxito (10 pruebas, bloque en posiciones distintas).
+2. Reentrenar más largo (60-80k pasos) y comparar.
+3. Correcciones humanas con DAgger (`lerobot-rollout --strategy.type=dagger`).
+4. **Varios cubos de colores y elegir por orden de texto** («coge el azul»). ACT ignora el texto de la tarea, así que esta fase necesita un modelo que entienda lenguaje (VLA: SmolVLA, pi0…) y un dataset con varias órdenes.

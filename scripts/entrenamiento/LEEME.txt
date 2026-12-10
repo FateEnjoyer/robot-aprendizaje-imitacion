@@ -1,0 +1,12 @@
+ENTRENAR EN EL EQUIPO CON LA 4090 (Ubuntu)
+1. Instalar (igual que en el portátil):
+     # Miniforge si no lo tiene: https://github.com/conda-forge/miniforge
+     conda create -y -n lerobot python=3.12
+     conda activate lerobot
+     conda install -y -c conda-forge ffmpeg
+     pip install "lerobot==0.7.0"
+2. Copiar esta carpeta entera al equipo.
+3. conda activate lerobot && bash entrenar.sh
+4. Al terminar, traer al portátil la carpeta:
+     outputs/train/act_bloque_rojo/checkpoints   (todos los guardados, ~2 GB) + entrenamiento.log
+Dataset: 40 episodios, ~20 s cada uno, 30 fps, cámaras "pinza" y "arriba" (640x480).

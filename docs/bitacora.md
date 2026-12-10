@@ -1,0 +1,28 @@
+# Bitácora
+
+## 18-nov-2026 · Preparación
+- Entorno en Windows + WSL: Miniforge, entorno conda `lerobot` (LeRobot 0.7.0, Python 3.12), CUDA de la RTX 4060 visible desde WSL.
+- Brazos conectados a WSL con `usbipd` (cada reconexión: `detach` + `attach`).
+
+## 20-22-nov-2026 · Physical AI Hackathon (Bilbao)
+- Robot móvil **LeKiwi** (brazo SO-101 + base con ruedas + Raspberry Pi 5) teleoperado desde un SO-101 maestro.
+- Red portátil ↔ Pi por cable con Conexión compartida de Windows y WSL en modo *mirrored*.
+- **21-nov: primer ciclo completo** grabar → entrenar → ejecutar: con solo 3 episodios, el robot fue solo a por el bloque.
+- 22-nov: datasets de tareas de cocina (huevos, ensalada, 30-50 episodios). La integración quedó resuelta (colores, calibración, 30 Hz, postura inicial, cámaras), pero **los modelos no aprendían la tarea**: pocas demostraciones y poco consistentes.
+- Lección principal: la calidad y consistencia de las demostraciones pesa más que cualquier ajuste.
+
+## 9-dic-2026 · Paso a Ubuntu y dos SO-101 fijos
+- Dual boot con Ubuntu 24.04. Se rescatan scripts, calibraciones y token del WSL antiguo.
+- Se abandona el LeKiwi: montaje con **dos SO-101 fijos** (maestro + seguidor) sobre un tapete con recuadros.
+- Recalibración de los dos brazos y cámaras pinza + arriba.
+- **Grabados 40 episodios** de «coge el bloque rojo y déjalo en el recuadro rojo» (20 s cada uno, reset manual con la flecha derecha, avisos en pantalla).
+- Dataset subido a Hugging Face. Varios intentos de entrenamiento en HF Jobs (ver problemas); el que termina: **ACT, 20 000 pasos, lote 8, ~18 min**.
+- App web propia (`robot_app`): cámaras en vivo, ajustes y botones de grabar/practicar.
+
+## 10-dic-2026 · Primer modelo funcionando
+- Descargado el modelo final y probado con `lerobot-rollout`: **completa la tarea**, pero se mueve a tirones.
+- Tirones resueltos sin reentrenar: interpolación ×2 + *temporal ensembling* de ACT (recalcula en cada paso y promedia).
+- Quedaba un tembleque al acercarse al cubo. La causa principal eran fotogramas negros o con franjas de las cámaras por compartir un hub USB 2.0. Conectadas directamente al portátil, **el robot va «súper bien»**.
+- Las cámaras pasan a identificarse por puerto USB (se habían intercambiado al cambiarlas de puerto).
+- Grabado el vídeo de demostración (`docs/media/demo_cubo_rojo.mp4`): ciclo completo, de coger el bloque a dejarlo en el recuadro.
+- VS Code instalado como entorno de trabajo y repositorio creado.
