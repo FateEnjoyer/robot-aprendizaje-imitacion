@@ -23,3 +23,15 @@ Comprobación frente a la regla (16 × 10,5 cm):
 **Conclusión: la medida con la regla es correcta y el error está en el robot** (modelo URDF frente a la calibración de las articulaciones), que mide entre un 9 % y un 14 % de menos.
 
 ![Fila de cubos](../docs/media/a3_fila_cubos.jpg)
+
+## Ajuste por mínimos cuadrados (identificación de parámetros)
+
+Incógnitas: posición y giro del tapete respecto al robot (y altura de la mesa) y, opcionalmente, desfases en el cero de las articulaciones. Ojo: la Y del tapete (hacia abajo en la imagen) hay que invertirla para que los ejes sean de mano derecha, como los del robot.
+
+| Modelo | Error medio | Error máx. | Notas |
+|---|---|---|---|
+| Sin desfases | 1,33 cm | 1,60 cm | Esquina TL del recuadro en X = 39,6, Y = 3,5 cm; giro −94°; mesa Z = −1,0 |
+| Desfase en lift y elbow | 0,78 cm | 1,13 cm | lift −2,3°, elbow −8,1°; pero la mesa sale a Z = +2,8 (sospechoso) |
+| Desfase en lift, elbow y wrist_flex | 0,73 cm | 1,12 cm | Desfases muy distintos al caso anterior: **no se pueden identificar con 4 puntos** |
+
+Conclusión: con 4 puntos (2 de ellos tocados con la pinza inclinada) el error baja a ~1,3 cm sin tocar el modelo, pero no hay datos suficientes para saber qué articulación está desfasada. Próxima sesión: **8-10 puntos**, todos con la pinza vertical, repartidos por la zona alcanzable y **a distintas alturas** (encima de cubos de 2,5 cm, que da una Z conocida).
