@@ -46,8 +46,9 @@ flowchart TD
 - Estado: entrenando (10-dic).
 
 ### B3 · Dataset de colores ⬜
-- Todos los cubos en la mesa en cada episodio, posiciones repartidas por **todo** el recuadro (esquinas incluidas), colores equilibrados e intercalados, órdenes en inglés.
-- **Hito:** unos 90-150 episodios grabados y revisados.
+- Plan acordado: **4 cubos (rojo, azul, verde y amarillo) en la mesa en cada episodio**, **25 episodios por color** (unos 100), cada cubo a su recuadro y posiciones cambiadas en cada episodio (extremos incluidos). Se graba por tandas, una por color, en un mismo dataset, y se entrena todo junto. Si falla en un color o una zona, se graban más solo de eso.
+- Pendiente: idioma de las órdenes (se propone inglés, porque el modelo se preentrenó en inglés).
+- **Hito:** unos 100 episodios grabados y revisados.
 
 ### B4 · SmolVLA de colores ⬜
 - **Hito:** con la misma mesa y órdenes distintas, coge el cubo pedido (medido sobre 10 pruebas por color).
