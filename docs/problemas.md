@@ -48,10 +48,6 @@ Formato: **síntoma** → causa → solución.
 - **Causa:** la gráfica estaba limitada a **40 W** (una 4090 de portátil está pensada para 80-175 W). Que la estimación salte indica pasos irregulares.
 - **Qué revisar:** cargador original enchufado, modo de energía en Rendimiento (`powerprofilesctl set performance`), servicio `nvidia-powerd` activo (Dynamic Boost) y modo silencioso del fabricante. Ver el límite con `nvidia-smi -q -d POWER`.
 
-### Al pegar un comando largo, la terminal entra en «modo multilínea»
-- **Causa:** ble.sh (sugerencias del historial) pasa a edición multilínea si el texto pegado lleva un salto de línea; Enter ya no ejecuta.
-- **Solución:** Ctrl+J para ejecutar, o poner el comando en un script y lanzarlo con `bash script.sh`.
-
 ## Entrenamiento en Hugging Face Jobs
 
 - **`-c` desaparece del comando:** sin `--` antes de `bash -c`, el CLI de `hf jobs run` se queda con `-c`. Usar `hf jobs run ... python:3.12 -- bash -c "..."`.
