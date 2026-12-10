@@ -1,0 +1,84 @@
+# Hoja de ruta
+
+**Objetivo final:** varios cubos de colores en la mesa; se le dice al robot «coge el azul» y lo coge **esté donde esté**, y lo deja en el recuadro.
+
+Se avanza por **dos rutas en paralelo**, para aprender las dos formas de hacerlo y compararlas:
+
+- **Ruta A, clásica:** visión artificial + calibración + cinemática inversa. Sin demostraciones; funciona en cualquier posición. Es lo que usa hoy la industria.
+- **Ruta B, aprendizaje por imitación:** el robot aprende de demostraciones (ACT y después un VLA). Es lo más nuevo en IA para robots.
+
+Cada etapa tiene un **hito**: una prueba concreta que dice que está terminada.
+
+```mermaid
+flowchart TD
+    E0["✅ Etapa 0 · Montaje<br/>2 SO-101, cámaras, calibración"]
+    B1["✅ B1 · ACT: un cubo, una tarea<br/>coge el bloque rojo"]
+    B2["🔄 B2 · SmolVLA con el dataset rojo<br/>experimento de 3 pruebas"]
+    B3["⬜ B3 · Dataset de colores<br/>todos los cubos, órdenes en inglés"]
+    B4["⬜ B4 · SmolVLA de colores<br/>obedece la orden"]
+    A1["⬜ A1 · Detectar cubos<br/>color y posición en la imagen"]
+    A2["⬜ A2 · Calibrar cámara y mesa<br/>píxel → cm"]
+    A3["⬜ A3 · Cinemática inversa<br/>la pinza toca un punto X,Y"]
+    A4["⬜ A4 · Coger y dejar<br/>secuencia completa"]
+    A5["⬜ A5 · Órdenes por color"]
+    C["⬜ C · Comparar A frente a B<br/>mismos cubos, mismas pruebas"]
+    D["⬜ D · Combinar<br/>la visión localiza, la IA agarra"]
+
+    E0 --> B1 --> B2 --> B3 --> B4 --> C
+    E0 --> A1 --> A2 --> A3 --> A4 --> A5 --> C
+    C --> D
+```
+
+## Etapa 0 · Montaje ✅
+- Dos SO-101 (maestro y seguidor) calibrados, cámaras de pinza y de arriba identificadas por puerto USB, LeRobot 0.7.0 en Ubuntu.
+- **Hito:** teleoperar viendo las dos cámaras sin cortes. *Cumplido el 10-dic, tras quitar el hub USB.*
+
+## Ruta B: aprendizaje por imitación
+
+### B1 · ACT: un cubo, una tarea ✅
+- 40 demostraciones del bloque rojo, ACT entrenado y movimiento suavizado.
+- **Hito:** coge el bloque y lo deja en el recuadro de forma autónoma. *Cumplido el 10-dic (vídeo en el README).*
+- **Medición:** bien en el centro del recuadro; falla en los extremos, por falta de demostraciones ahí.
+
+### B2 · SmolVLA con el dataset rojo 🔄
+- Afinar SmolVLA con las mismas 40 demostraciones ([smolvla.md](smolvla.md)).
+- **Hito:** las 3 pruebas del experimento: (1) solo rojo; (2) solo azul con la orden «azul»; (3) rojo y azul con la orden «azul».
+- Estado: entrenando (10-dic).
+
+### B3 · Dataset de colores ⬜
+- Todos los cubos en la mesa en cada episodio, posiciones repartidas por **todo** el recuadro (esquinas incluidas), colores equilibrados e intercalados, órdenes en inglés.
+- **Hito:** unos 90-150 episodios grabados y revisados.
+
+### B4 · SmolVLA de colores ⬜
+- **Hito:** con la misma mesa y órdenes distintas, coge el cubo pedido (medido sobre 10 pruebas por color).
+- Si se queda corto, probar pi0.5.
+
+## Ruta A: clásica
+
+### A1 · Detectar cubos ⬜
+- OpenCV: filtrar por color (HSV) en la cámara de arriba → centro y orientación de cada cubo. Más adelante, YOLO para objetos que no se distinguen por color.
+- **Hito:** en pantalla, cada cubo marcado con su color, su centro y su ángulo.
+
+### A2 · Calibrar cámara y mesa ⬜
+- Llevar la pinza a 4-6 puntos del tapete, marcarlos en la imagen y calcular la homografía (`cv2.findHomography`).
+- **Hito:** se pincha en la imagen y se obtiene la posición real en la mesa, en coordenadas del robot, con unos pocos mm de error.
+
+### A3 · Cinemática inversa ⬜
+- URDF del SO-101 + `RobotKinematics` de LeRobot (complemento `placo`). Ajustar el cero del URDF a nuestra calibración.
+- **Hito:** se le da un punto X, Y y la punta de la pinza lo toca.
+
+### A4 · Coger y dejar ⬜
+- Secuencia: encima → bajar → cerrar → subir → recuadro → abrir → reposo, con movimiento suave.
+- **Hito:** 10 de 10 cubos cogidos en posiciones al azar por todo el recuadro.
+
+### A5 · Órdenes por color ⬜
+- «azul» elige el filtro de color.
+- **Hito:** con varios cubos en la mesa, coge el pedido.
+
+## Final
+
+### C · Comparar A frente a B ⬜
+- Mismos cubos, mismas posiciones y mismas órdenes. Medir aciertos, precisión, tiempo y esfuerzo de preparación (demostraciones frente a calibración).
+
+### D · Combinar ⬜
+- La visión clásica localiza el cubo y la IA hace el agarre fino. Línea de investigación actual.

@@ -40,13 +40,11 @@ Las cámaras se identifican por **puerto USB del portátil** (pinza = puerto 2, 
 
 ## Documentación
 
+- [Hoja de ruta](docs/hoja_de_ruta.md): etapas e hitos hasta el objetivo final.
 - [Bitácora](docs/bitacora.md): avances por fecha.
 - [Problemas y soluciones](docs/problemas.md): lo que falló, por qué y cómo se arregló.
 - [De ACT a SmolVLA](docs/smolvla.md): por qué hace falta un modelo VLA para elegir cubos por color, cómo funciona y cómo se usa.
 
 ## Próximos pasos
 
-1. Medir el porcentaje de éxito (10 pruebas, bloque en posiciones distintas).
-2. Reentrenar más largo (60-80k pasos) y comparar.
-3. Correcciones humanas con DAgger (`lerobot-rollout --strategy.type=dagger`).
-4. **Varios cubos de colores y elegir por orden de texto** («coge el azul»). ACT ignora el texto de la tarea, así que esta fase necesita un modelo que entienda lenguaje (VLA: SmolVLA, pi0…) y un dataset con varias órdenes.
+Ver la [hoja de ruta](docs/hoja_de_ruta.md). En curso: SmolVLA con el dataset del cubo rojo (B2). Después, detección de cubos con OpenCV (A1) y dataset de colores (B3).
