@@ -7,8 +7,11 @@ Cinemática directa (URDF `so101_new_calib.urdf` + `RobotKinematics`, marco `gri
 | Esquina superior izquierda | 39,0 | 2,6 | −1,6 | −4,3, 62,8, −52,7, 49,0, −1,4 |
 | Esquina superior derecha | 38,0 | −11,0 | −1,7 | 18,0, 66,7, −58,7, 49,4, −1,5 |
 | Esquina inferior izquierda | 29,9 | 3,3 | −0,5 | −7,3, 66,1, −71,3, 98,3, 3,4 |
+| Esquina inferior derecha | 28,3 | −11,1 | −0,1 | 23,7, 53,9, −50,8, 85,8, 24,0 |
 
 Comprobación frente a la regla (16 × 10,5 cm):
 - Ángulo entre lados: **90,2°** ✅. Z al tocar el tapete: entre −0,5 y −1,7 cm ✅.
 - Lados: **13,6 × 9,1 cm**, un ~14 % más pequeños en ambos ejes ❌. Error sistemático: o la medida con regla o la escala del modelo del brazo.
+- **Las esquinas superiores (~39 cm de la base) no se alcanzan con la pinza vertical**: se tocaron inclinadas (muñeca ~49° frente a ~90-98° abajo). Con la pinza inclinada, lo que toca el tapete no es el punto calculado, así que esas medidas están desviadas. Además indica que la zona lejana está **al límite del alcance** para agarrar desde arriba.
+- Lado inferior (dos esquinas casi verticales): **14,5 cm** frente a 16 cm (~9 % menos). Queda un error sistemático menor.
 - Pendiente: tocar el 0 y el 10 de una regla puesta sobre el tapete para saber cuál de las dos falla.
