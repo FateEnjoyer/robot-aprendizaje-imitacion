@@ -23,7 +23,7 @@ flowchart TD
     A5["⬜ A5 · Órdenes por color"]
     C["⬜ C · Comparar A frente a B<br/>mismos cubos, mismas pruebas"]
     D["⬜ D · Combinar<br/>la visión localiza, la IA agarra"]
-    P["⬜ P · Panel de órdenes<br/>tocas un color y lo coge"]
+    P["⬜ P · Panel de órdenes<br/>escribes la orden y la cumple"]
 
     E0 --> B1 --> B2 --> B3 --> B4 --> C
     E0 --> A1 --> A2 --> A3 --> A4 --> A5 --> C
@@ -89,7 +89,7 @@ flowchart TD
 - La visión clásica localiza el cubo y la IA hace el agarre fino. Línea de investigación actual.
 
 ### P · Panel de órdenes ⬜
-- **Aplicación nueva, aparte de `robot_app`** (que se queda solo para grabar). Botones de color (y más adelante texto libre o voz): tocas «azul» y el robot coge el azul y lo lleva a su recuadro.
-- Selector de modo: VLA (manda la frase al modelo) o clásico (cámara → posición → cinemática inversa), para compararlos en directo.
+- **Aplicación nueva, aparte de `robot_app`** (que se queda solo para grabar). **Órdenes por texto libre** (no botones): escribes, por ejemplo, «grab the blue one» y el robot coge ese cubo y lo lleva a su recuadro. Más adelante, voz.
+- Es lo que distingue al VLA de ACT: entiende frases distintas a las del entrenamiento, no solo una lista fija de órdenes.
 - El modelo se queda cargado y recibe órdenes nuevas sin reiniciar (bucle propio, no `lerobot-rollout`).
 - Cuándo: en cuanto una de las dos rutas sepa coger por color (B4 o A4).
