@@ -1,0 +1,14 @@
+# Puntos tocados con la pinza (10-dic-2026)
+
+Cinemática directa (URDF `so101_new_calib.urdf` + `RobotKinematics`, marco `gripper_frame_link`), pinza vertical y cerrada rozando el tapete. Ejes del URDF, origen en la base del robot.
+
+| Punto (recuadro blanco central) | X (cm) | Y (cm) | Z (cm) | Articulaciones (°) pan, lift, elbow, wrist_flex, wrist_roll |
+|---|---|---|---|---|
+| Esquina superior izquierda | 39,0 | 2,6 | −1,6 | −4,3, 62,8, −52,7, 49,0, −1,4 |
+| Esquina superior derecha | 38,0 | −11,0 | −1,7 | 18,0, 66,7, −58,7, 49,4, −1,5 |
+| Esquina inferior izquierda | 29,9 | 3,3 | −0,5 | −7,3, 66,1, −71,3, 98,3, 3,4 |
+
+Comprobación frente a la regla (16 × 10,5 cm):
+- Ángulo entre lados: **90,2°** ✅. Z al tocar el tapete: entre −0,5 y −1,7 cm ✅.
+- Lados: **13,6 × 9,1 cm**, un ~14 % más pequeños en ambos ejes ❌. Error sistemático: o la medida con regla o la escala del modelo del brazo.
+- Pendiente: tocar el 0 y el 10 de una regla puesta sobre el tapete para saber cuál de las dos falla.

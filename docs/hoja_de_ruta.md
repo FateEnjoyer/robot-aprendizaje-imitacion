@@ -18,7 +18,7 @@ flowchart TD
     B4["⬜ B4 · SmolVLA de colores<br/>obedece la orden"]
     A1["✅ A1 · Detectar cubos<br/>color y posición en la imagen"]
     A2["🔄 A2 · Calibrar cámara y mesa<br/>píxel → cm"]
-    A3["⬜ A3 · Cinemática inversa<br/>la pinza toca un punto X,Y"]
+    A3["🔄 A3 · Cinemática inversa<br/>la pinza toca un punto X,Y"]
     A4["⬜ A4 · Coger y dejar<br/>secuencia completa"]
     A5["⬜ A5 · Órdenes por color"]
     C["⬜ C · Comparar A frente a B<br/>mismos cubos, mismas pruebas"]
@@ -65,7 +65,7 @@ flowchart TD
 - *10-dic:* hecha la parte píxel → cm del tapete (`calibracion/tapete.json`, zonas de depósito incluidas). Falta tapete → robot (con la A3).
 - Ojo: la homografía vale para el **plano de la mesa**. La cara de arriba de un cubo está unos cm más alta y la cámara la ve desplazada (paralaje); hay que corregirlo con la altura del cubo.
 
-### A3 · Cinemática inversa ⬜
+### A3 · Cinemática inversa 🔄
 - URDF del SO-101 + `RobotKinematics` de LeRobot (complemento `placo`). Ajustar el cero del URDF a nuestra calibración.
 - **Hito:** se le da un punto X, Y y la punta de la pinza lo toca.
 
