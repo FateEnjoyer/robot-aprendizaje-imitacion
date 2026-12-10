@@ -1,0 +1,17 @@
+#!/bin/bash
+# Prueba un modelo SmolVLA en el robot (autónomo, sin grabar). Ctrl+C para parar.
+# Uso: bash ~/probar_smolvla.sh [carpeta_modelo] [segundos] ["orden"]
+#   ej: bash ~/probar_smolvla.sh ~/modelos/smolvla_bloque_rojo/020000 0
+#   ej: bash ~/probar_smolvla.sh ~/modelos/smolvla_bloque_rojo/020000 0 "Coge el bloque azul y dejalo en el recuadro rojo"
+source ~/robots_comun.sh
+M=${1:-~/modelos/smolvla_bloque_rojo/020000}
+SEG=${2:-30}
+ORDEN=${3:-$TAREA}   # por defecto, la misma frase que en el dataset
+[ -f "$M/pretrained_model/model.safetensors" ] || { echo "No encuentro el modelo en $M/pretrained_model"; exit 1; }
+echo "Modelo: $M"; echo "Orden: $ORDEN"
+echo "El robot se movera SOLO durante $SEG s (0 = sin limite)."
+read -p "Pulsa Enter para empezar (Ctrl+C para parar en cualquier momento)..."
+lerobot-rollout --strategy.type=base --policy.path="$M/pretrained_model" --policy.device=cuda \
+  --robot.type=so101_follower --robot.port=$F --robot.id=bravo_follower --robot.cameras="$CAMS" \
+  --rename_map='{"observation.images.arriba": "observation.images.camera1", "observation.images.pinza": "observation.images.camera2"}' \
+  --task="$ORDEN" --duration=$SEG --fps=30 --interpolation_multiplier=2 2>&1 | tee -a ~/probar_smolvla.log

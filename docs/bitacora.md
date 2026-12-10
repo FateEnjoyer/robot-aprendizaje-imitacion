@@ -29,3 +29,6 @@
 - **Siguiente fase decidida:** varios cubos de colores y elegir por orden de texto. ACT no lee la orden, así que se pasa a un modelo VLA. Comparados SmolVLA, pi0 y pi0.5 con su documentación: se elige **SmolVLA**, que se puede afinar y ejecutar con el material disponible y está preentrenado con brazos SO-100. pi0.5 queda para más adelante. Detalles en [smolvla.md](smolvla.md).
 - Propuesto en las prácticas: probar SmolVLA con el dataset del cubo rojo antes de grabar colores (experimento 1).
 - Instalado el extra `lerobot[smolvla]==0.7.0` (0.7.0 es la última versión publicada).
+- **Prueba de SmolVLA en la RTX 4060** (100 pasos, lote 8): sin errores, 3,5 GB de memoria máxima de 8, 0,31 s por paso, la pérdida baja de 0,54 a 0,25. Entrena 100 M de los 450 M de parámetros (el experto de acciones). Estimación para 20.000 pasos con lote 16: unas 3 h 30 min.
+- **Entrenamiento real de SmolVLA lanzado en otro portátil con una RTX 4090** (LeRobot 0.7.1 desde GitHub; lote 16, 20.000 pasos, una copia cada 5.000). El script se pasó por la red local, sin cuentas ni USB.
+- Medición informal de ACT: coge bien el bloque en el centro del recuadro y **le cuesta en los extremos**, que tienen pocas demostraciones. Para mejorarlo, grabar episodios en los extremos; en el dataset de colores, repartir posiciones por todo el recuadro.

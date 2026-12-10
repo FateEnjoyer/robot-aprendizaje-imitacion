@@ -42,6 +42,20 @@ Formato: **síntoma** → causa → solución.
 - **Causa:** unos datasets se grabaron en BGR y otros en RGB; si la ejecución no coincide con el entrenamiento, el modelo «ve» otros colores.
 - **Solución:** comprobar el orden de color de cada dataset y usar el mismo al ejecutar.
 
+## Entrenamiento local
+
+### La 4090 de portátil entrena lenta y la estimación salta entre 1 h 30 y 5 h
+- **Causa:** la gráfica estaba limitada a **40 W** (una 4090 de portátil está pensada para 80-175 W). Que la estimación salte indica pasos irregulares.
+- **Qué revisar:** cargador original enchufado, modo de energía en Rendimiento (`powerprofilesctl set performance`), servicio `nvidia-powerd` activo (Dynamic Boost) y modo silencioso del fabricante. Ver el límite con `nvidia-smi -q -d POWER`.
+
+### Al pegar un comando largo, la terminal entra en «modo multilínea»
+- **Causa:** ble.sh (sugerencias del historial) pasa a edición multilínea si el texto pegado lleva un salto de línea; Enter ya no ejecuta.
+- **Solución:** Ctrl+J para ejecutar, o poner el comando en un script y lanzarlo con `bash script.sh`.
+
+### Claude Code no deja hacer scroll sin ratón
+- **Causa:** `"tui": "fullscreen"` en `~/.claude/settings.json`: Claude Code gestiona su propio scroll y no usa el historial de la terminal.
+- **Solución:** quitar esa opción. Después funcionan el touchpad y Shift+RePág.
+
 ## Entrenamiento en Hugging Face Jobs
 
 - **`-c` desaparece del comando:** sin `--` antes de `bash -c`, el CLI de `hf jobs run` se queda con `-c`. Usar `hf jobs run ... python:3.12 -- bash -c "..."`.
