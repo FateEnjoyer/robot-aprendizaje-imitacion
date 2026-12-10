@@ -37,3 +37,6 @@
 - El tapete tiene un recuadro de color en cada esquina: objetivo natural, «cada cubo a su recuadro».
 
 ![Detección de cubos](media/a1_deteccion_cubos.jpg) ![Azul frente a morado](media/a1_azul_morado.jpg)
+- **Exposición de la cámara de arriba para visión:** barrido de valores manuales; con **30** no hay caras quemadas y se detectan los 5 colores enteros. ⚠️ Solo para la ruta clásica: ACT y SmolVLA se entrenaron con esa cámara en **automático**, y la exposición manual se queda puesta al cerrar el programa. El visor (`scripts/vision/ver_deteccion.py`, en vivo en el navegador) la devuelve a automático al salir.
+
+![Detección con exposición 30](media/a1_exposicion_30.jpg)
