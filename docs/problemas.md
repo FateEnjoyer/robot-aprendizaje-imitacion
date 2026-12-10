@@ -52,10 +52,6 @@ Formato: **síntoma** → causa → solución.
 - **Causa:** ble.sh (sugerencias del historial) pasa a edición multilínea si el texto pegado lleva un salto de línea; Enter ya no ejecuta.
 - **Solución:** Ctrl+J para ejecutar, o poner el comando en un script y lanzarlo con `bash script.sh`.
 
-### Claude Code no deja hacer scroll sin ratón
-- **Causa:** `"tui": "fullscreen"` en `~/.claude/settings.json`: Claude Code gestiona su propio scroll y no usa el historial de la terminal.
-- **Solución:** quitar esa opción. Después funcionan el touchpad y Shift+RePág.
-
 ## Entrenamiento en Hugging Face Jobs
 
 - **`-c` desaparece del comando:** sin `--` antes de `bash -c`, el CLI de `hf jobs run` se queda con `-c`. Usar `hf jobs run ... python:3.12 -- bash -c "..."`.
