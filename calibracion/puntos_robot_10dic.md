@@ -15,3 +15,11 @@ Comprobación frente a la regla (16 × 10,5 cm):
 - **Las esquinas superiores (~39 cm de la base) no se alcanzan con la pinza vertical**: se tocaron inclinadas (muñeca ~49° frente a ~90-98° abajo). Con la pinza inclinada, lo que toca el tapete no es el punto calculado, así que esas medidas están desviadas. Además indica que la zona lejana está **al límite del alcance** para agarrar desde arriba.
 - Lado inferior (dos esquinas casi verticales): **14,5 cm** frente a 16 cm (~9 % menos). Queda un error sistemático menor.
 - Pendiente: tocar el 0 y el 10 de una regla puesta sobre el tapete para saber cuál de las dos falla.
+
+## Comprobación con la cámara: ¿la regla o el robot?
+
+4 cubos de 2,5 cm en fila (10 cm) pegados al lado derecho del recuadro, empezando en la raya de arriba. Con la calibración de la cámara (que usa la medida de la regla, 10,5 cm), el borde donde se apoya el último cubo sale a **10,25 cm**: la fila de 10 cm casi llena el lado, como corresponde a 10,5 cm. Si el lado midiera 9,1 cm (lo que dice el robot), la fila se saldría del recuadro, y no lo hace.
+
+**Conclusión: la medida con la regla es correcta y el error está en el robot** (modelo URDF frente a la calibración de las articulaciones), que mide entre un 9 % y un 14 % de menos.
+
+![Fila de cubos](../docs/media/a3_fila_cubos.jpg)
