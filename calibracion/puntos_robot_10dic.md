@@ -43,3 +43,4 @@ Puntos en `puntos_robot_10dic_sesion2.txt`: 3 esquinas del recuadro, la cruz cen
 - Altura: cubo − mesa = **2,7 cm** (real 2,5). La vertical sale bien.
 - Sin desfases: error medio 0,92 cm. Con un desfase de **−7,3° en `elbow_flex`**: **error medio 0,27 cm, máximo 0,74 cm**. Un desfase solo en lift o en wrist_flex encaja casi igual: con estos puntos no se distingue del todo, pero un único desfase basta.
 - Resultado guardado en `robot_tapete.json` (desfase + transformación tapete → robot). Los puntos de la primera tanda (pinza inclinada) no entran en el ajuste final.
+- **Validación con un punto que no entró en el ajuste:** centro de la zona azul (que en `tapete.json` estaba puesta por simetría). Con la calibración sale en (21,5, −1,7) cm frente a (21,5, −2,0) esperado: **3 mm de error**. Confirma la calibración y la posición de la zona azul.
