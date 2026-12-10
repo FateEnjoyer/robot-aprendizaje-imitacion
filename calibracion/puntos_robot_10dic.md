@@ -35,3 +35,11 @@ Incógnitas: posición y giro del tapete respecto al robot (y altura de la mesa)
 | Desfase en lift, elbow y wrist_flex | 0,73 cm | 1,12 cm | Desfases muy distintos al caso anterior: **no se pueden identificar con 4 puntos** |
 
 Conclusión: con 4 puntos (2 de ellos tocados con la pinza inclinada) el error baja a ~1,3 cm sin tocar el modelo, pero no hay datos suficientes para saber qué articulación está desfasada. Próxima sesión: **8-10 puntos**, todos con la pinza vertical, repartidos por la zona alcanzable y **a distintas alturas** (encima de cubos de 2,5 cm, que da una Z conocida).
+
+## Segunda tanda (8 puntos) y calibración final
+
+Puntos en `puntos_robot_10dic_sesion2.txt`: 3 esquinas del recuadro, la cruz central, encima de un cubo en la cruz (altura 2,5 cm) y los centros de las zonas roja, amarilla y verde. ⚠️ Quien opera ve el tapete desde el lado contrario a la cámara: su «superior izquierda» es la inferior derecha de la imagen. En el ajuste se usan las coordenadas de la imagen (`tapete.json`).
+
+- Altura: cubo − mesa = **2,7 cm** (real 2,5). La vertical sale bien.
+- Sin desfases: error medio 0,92 cm. Con un desfase de **−7,3° en `elbow_flex`**: **error medio 0,27 cm, máximo 0,74 cm**. Un desfase solo en lift o en wrist_flex encaja casi igual: con estos puntos no se distingue del todo, pero un único desfase basta.
+- Resultado guardado en `robot_tapete.json` (desfase + transformación tapete → robot). Los puntos de la primera tanda (pinza inclinada) no entran en el ajuste final.

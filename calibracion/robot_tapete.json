@@ -1,0 +1,25 @@
+{
+  "urdf": "so101_new_calib.urdf (TheRobotStudio/SO-ARM100)",
+  "marco": "gripper_frame_link",
+  "desfase_grados": {
+    "shoulder_pan": 0,
+    "shoulder_lift": 0,
+    "elbow_flex": -7.34,
+    "wrist_flex": 0,
+    "wrist_roll": 0
+  },
+  "nota_desfase": "sumar a los grados leídos del motor antes de la cinemática",
+  "tapete_a_robot": {
+    "tx_cm": 29.43,
+    "ty_cm": -11.8,
+    "giro_grados": 83.81,
+    "z_mesa_cm": 1.09,
+    "formula": "robot_xy = R(giro) @ [x_tapete, -y_tapete] + [tx, ty]; z_robot = z_mesa + altura (cm). x,y del tapete como en tapete.json"
+  },
+  "error_cm": {
+    "medio": 0.27,
+    "max": 0.74,
+    "puntos": 8
+  },
+  "fecha": "2026-12-10"
+}

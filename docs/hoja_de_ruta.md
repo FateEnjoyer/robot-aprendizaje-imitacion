@@ -17,7 +17,7 @@ flowchart TD
     B3["⬜ B3 · Dataset de colores<br/>todos los cubos, órdenes en inglés"]
     B4["⬜ B4 · SmolVLA de colores<br/>obedece la orden"]
     A1["✅ A1 · Detectar cubos<br/>color y posición en la imagen"]
-    A2["🔄 A2 · Calibrar cámara y mesa<br/>píxel → cm"]
+    A2["✅ A2 · Calibrar cámara y mesa<br/>píxel → cm"]
     A3["🔄 A3 · Cinemática inversa<br/>la pinza toca un punto X,Y"]
     A4["⬜ A4 · Coger y dejar<br/>secuencia completa"]
     A5["⬜ A5 · Órdenes por color"]
@@ -59,7 +59,7 @@ flowchart TD
 - OpenCV: filtrar por color (HSV) en la cámara de arriba → centro y orientación de cada cubo. Más adelante, YOLO para objetos que no se distinguen por color.
 - **Hito:** en pantalla, cada cubo marcado con su color, su centro y su ángulo. *Cumplido el 10-dic: 5 colores (rojo, amarillo, verde, azul y morado) en vivo, con exposición 30.*
 
-### A2 · Calibrar cámara y mesa 🔄
+### A2 · Calibrar cámara y mesa ✅
 - Llevar la pinza a 4-6 puntos del tapete, marcarlos en la imagen y calcular la homografía (`cv2.findHomography`).
 - **Hito:** se pincha en la imagen y se obtiene la posición real en la mesa, en coordenadas del robot, con unos pocos mm de error.
 - *10-dic:* hecha la parte píxel → cm del tapete (`calibracion/tapete.json`, zonas de depósito incluidas). Falta tapete → robot (con la A3).
