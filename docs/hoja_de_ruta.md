@@ -16,7 +16,7 @@ flowchart TD
     B2["🔄 B2 · SmolVLA con el dataset rojo<br/>experimento de 3 pruebas"]
     B3["⬜ B3 · Dataset de colores<br/>todos los cubos, órdenes en inglés"]
     B4["⬜ B4 · SmolVLA de colores<br/>obedece la orden"]
-    A1["⬜ A1 · Detectar cubos<br/>color y posición en la imagen"]
+    A1["🔄 A1 · Detectar cubos<br/>color y posición en la imagen"]
     A2["⬜ A2 · Calibrar cámara y mesa<br/>píxel → cm"]
     A3["⬜ A3 · Cinemática inversa<br/>la pinza toca un punto X,Y"]
     A4["⬜ A4 · Coger y dejar<br/>secuencia completa"]
@@ -55,7 +55,7 @@ flowchart TD
 
 ## Ruta A: clásica
 
-### A1 · Detectar cubos ⬜
+### A1 · Detectar cubos 🔄
 - OpenCV: filtrar por color (HSV) en la cámara de arriba → centro y orientación de cada cubo. Más adelante, YOLO para objetos que no se distinguen por color.
 - **Hito:** en pantalla, cada cubo marcado con su color, su centro y su ángulo.
 

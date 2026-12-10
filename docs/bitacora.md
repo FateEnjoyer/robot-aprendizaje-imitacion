@@ -32,3 +32,8 @@
 - **Prueba de SmolVLA en la RTX 4060** (100 pasos, lote 8): sin errores, 3,5 GB de memoria máxima de 8, 0,31 s por paso, la pérdida baja de 0,54 a 0,25. Entrena 100 M de los 450 M de parámetros (el experto de acciones). Estimación para 20.000 pasos con lote 16: unas 3 h 30 min.
 - **Entrenamiento real de SmolVLA lanzado en otro portátil con una RTX 4090** (LeRobot 0.7.1 desde GitHub; lote 16, 20.000 pasos, una copia cada 5.000). El script se pasó por la red local, sin cuentas ni USB.
 - Medición informal de ACT: coge bien el bloque en el centro del recuadro y **le cuesta en los extremos**, que tienen pocas demostraciones. Para mejorarlo, grabar episodios en los extremos; en el dataset de colores, repartir posiciones por todo el recuadro.
+- **Hoja de ruta** con dos rutas: clásica (visión + calibración + cinemática inversa) y aprendizaje (ACT → VLA). Ver [hoja_de_ruta.md](hoja_de_ruta.md).
+- **A1 empezada:** detector de cubos por color con OpenCV (`scripts/vision/detectar_cubos.py`) en la cámara de arriba. Detecta rojo, amarillo, verde, azul y morado. Azul y morado se separan bien por tono (H ≈ 99 frente a ≈ 121). Problemas: la cámara de arriba **sobreexpone** la cara superior (el amarillo sale casi blanco), así que hay que fijar la exposición manual; y cubos que se tocan se recortan entre sí.
+- El tapete tiene un recuadro de color en cada esquina: objetivo natural, «cada cubo a su recuadro».
+
+![Detección de cubos](media/a1_deteccion_cubos.jpg) ![Azul frente a morado](media/a1_azul_morado.jpg)
