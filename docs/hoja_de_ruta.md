@@ -47,7 +47,7 @@ flowchart TD
 
 ### B3 · Dataset de colores ⬜
 - Plan acordado: **4 cubos (rojo, azul, verde y amarillo) en la mesa en cada episodio**, **25 episodios por color** (unos 100), cada cubo a su recuadro y posiciones cambiadas en cada episodio (extremos incluidos). Se graba por tandas, una por color, en un mismo dataset, y se entrena todo junto. Si falla en un color o una zona, se graban más solo de eso.
-- Pendiente: idioma de las órdenes (se propone inglés, porque el modelo se preentrenó en inglés).
+- Órdenes **en inglés** (el modelo se preentrenó en inglés): «Pick up the <color> cube and place it in the <color> square» (red, blue, green, yellow).
 - **Hito:** unos 100 episodios grabados y revisados.
 
 ### B4 · SmolVLA de colores ⬜
