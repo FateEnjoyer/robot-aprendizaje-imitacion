@@ -12,7 +12,7 @@
 - Lección principal: la calidad y consistencia de las demostraciones pesa más que cualquier ajuste.
 
 ## 9-dic-2026 · Paso a Ubuntu y dos SO-101 fijos
-- Dual boot con Ubuntu 24.04. Se rescatan scripts, calibraciones y token del WSL antiguo.
+- Se pasa de Windows + WSL a Ubuntu 24.04 nativo (las cámaras USB funcionan sin trucos). Se recuperan scripts y calibraciones.
 - Se abandona el LeKiwi: montaje con **dos SO-101 fijos** (maestro + seguidor) sobre un tapete con recuadros.
 - Recalibración de los dos brazos y cámaras pinza + arriba.
 - **Grabados 40 episodios** de «coge el bloque rojo y déjalo en el recuadro rojo» (20 s cada uno, reset manual con la flecha derecha, avisos en pantalla).
@@ -25,12 +25,11 @@
 - Quedaba un tembleque al acercarse al cubo. La causa principal eran fotogramas negros o con franjas de las cámaras por compartir un hub USB 2.0. Conectadas directamente al portátil, **el robot va «súper bien»**.
 - Las cámaras pasan a identificarse por puerto USB (se habían intercambiado al cambiarlas de puerto).
 - Grabado el vídeo de demostración (`docs/media/demo_cubo_rojo.mp4`): ciclo completo, de coger el bloque a dejarlo en el recuadro.
-- VS Code instalado como entorno de trabajo y repositorio creado.
 - **Siguiente fase decidida:** varios cubos de colores y elegir por orden de texto. ACT no lee la orden, así que se pasa a un modelo VLA. Comparados SmolVLA, pi0 y pi0.5 con su documentación: se elige **SmolVLA**, que se puede afinar y ejecutar con el material disponible y está preentrenado con brazos SO-100. pi0.5 queda para más adelante. Detalles en [smolvla.md](smolvla.md).
 - Propuesto en las prácticas: probar SmolVLA con el dataset del cubo rojo antes de grabar colores (experimento 1).
 - Instalado el extra `lerobot[smolvla]==0.7.0` (0.7.0 es la última versión publicada).
 - **Prueba de SmolVLA en la RTX 4060** (100 pasos, lote 8): sin errores, 3,5 GB de memoria máxima de 8, 0,31 s por paso, la pérdida baja de 0,54 a 0,25. Entrena 100 M de los 450 M de parámetros (el experto de acciones). Estimación para 20.000 pasos con lote 16: unas 3 h 30 min.
-- **Entrenamiento real de SmolVLA lanzado en otro portátil con una RTX 4090** (LeRobot 0.7.1 desde GitHub; lote 16, 20.000 pasos, una copia cada 5.000). El script se pasó por la red local, sin cuentas ni USB.
+- **Entrenamiento real de SmolVLA lanzado en otro portátil con una RTX 4090** (LeRobot 0.7.1 desde GitHub; lote 16, 20.000 pasos, una copia cada 5.000).
 - Medición informal de ACT: coge bien el bloque en el centro del recuadro y **le cuesta en los extremos**, que tienen pocas demostraciones. Para mejorarlo, grabar episodios en los extremos; en el dataset de colores, repartir posiciones por todo el recuadro.
 - **Hoja de ruta** con dos rutas: clásica (visión + calibración + cinemática inversa) y aprendizaje (ACT → VLA). Ver [hoja_de_ruta.md](hoja_de_ruta.md).
 - **A1 empezada:** detector de cubos por color con OpenCV (`scripts/vision/detectar_cubos.py`) en la cámara de arriba. Detecta rojo, amarillo, verde, azul y morado. Azul y morado se separan bien por tono (H ≈ 99 frente a ≈ 121). Problemas: la cámara de arriba **sobreexpone** la cara superior (el amarillo sale casi blanco), así que hay que fijar la exposición manual; y cubos que se tocan se recortan entre sí.
@@ -41,9 +40,10 @@
 
 ![Detección con exposición 30](media/a1_exposicion_30.jpg)
 - **A2, primera parte: de píxeles a centímetros del tapete.** Tapete pegado a la mesa. Se detectan las 4 esquinas del recuadro blanco central (ajustando una recta a cada lado e intersectándolas) y, con su medida real (**16 × 10,5 cm**), se calcula la homografía. Las 4 zonas de depósito quedan guardadas en cm en `calibracion/tapete.json` (salen simétricas, lo que confirma la calibración). La segunda parte (tapete → robot) va con la A3.
-- Lección: medir con la regla y **comprobar contra la imagen**. Una primera medida (6,5 × 4,5) no cuadraba con el tamaño de los cubos en la foto.
 
 ![Recuadro central](media/a2_recuadro_central.jpg) ![Zonas de depósito](media/a2_zonas_deposito.jpg)
 - **Zonas de depósito corregidas:** la primera versión salía desplazada (caja recta sobre una imagen en perspectiva, y las rayas azul oscuro casi invisibles). Nuevo método: **vista cenital** (se «endereza» la imagen con la homografía, de modo que los recuadros quedan cuadrados) + búsqueda de un contorno de cuadrado de 5,0 × 4,8 cm. Amarillo, rojo y verde detectados; azul por simetría (coincide con lo que se ve en la vista cenital).
 - **A3 empezada, cinemática directa:** instalado `placo` (`lerobot[placo-dep]==0.7.0`) y URDF oficial del SO-101 (TheRobotStudio/SO-ARM100, «new calib»). `scripts/cinematica/ver_punta.py`: teleoperando, muestra dónde está la punta del seguidor en cm. Tocando 3 esquinas del recuadro central: **ángulo recto perfecto (90,2°) y mesa a Z ≈ 0**, pero las distancias salen **~14 % más pequeñas** que con la regla. Datos en `calibracion/puntos_robot_10dic.md`.
-- Comprobación con una «regla de cubos» (4 × 2,5 cm) vista por la cámara: **la medida del recuadro con la regla es correcta y el error de distancias está en el modelo del brazo**. Siguiente: encontrar qué articulación o desfase lo causa.
+- Comprobación con una «regla de cubos» (4 × 2,5 cm) vista por la cámara: **la medida del recuadro con la regla es correcta y el error de distancias está en el modelo del brazo**.
+- Ajuste por mínimos cuadrados con los 4 puntos: la posición del tapete respecto al robot queda con **~1,3 cm de error medio** (esquina superior izquierda del recuadro a ~39,6 cm de la base). Con 4 puntos no se puede saber qué articulación está desfasada. Siguiente: 8-10 puntos con la pinza vertical y a distintas alturas.
+- Alcance: las esquinas lejanas del recuadro (~39 cm) **no se alcanzan con la pinza vertical**; habrá que limitar la zona de trabajo o acercar el robot.
