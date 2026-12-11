@@ -1,9 +1,10 @@
 """A3 · Cinemática inversa: lleva la punta de la pinza a un punto del tapete, a una altura sobre la mesa.
 Calcula los ángulos (posición primero; la pinza, lo más vertical que permita el brazo), va DESPACIO en línea recta
-en ángulos de motor, espera y vuelve a la postura de partida. Ctrl+C durante el movimiento: se para donde está.
+en ángulos de motor, espera y vuelve a la postura de partida. Ctrl+C: sube en vertical y vuelve; un segundo Ctrl+C lo deja quieto con fuerza.
 Uso: python ir_a_punto.py azul [altura_cm=8] [--simular] [--bajar=1.5]   (zonas: amarillo rojo verde azul cruz)
      python ir_a_punto.py 8 5.25 [altura_cm=8] [--simular] [--bajar=1.5]  (x y del tapete en cm, como en tapete.json)
---bajar=H: una vez arriba, abre la pinza y baja en vertical hasta H cm sobre la mesa; cierra, lo sube, espera, lo deja y vuelve.
+--bajar=1.5: coger el cubo de una zona con postura de agarre grabada (AGARRES; hoy solo azul): abre arriba, baja en vertical
+hasta esa postura, cierra, lo sube, espera, lo deja y vuelve. En otras zonas se niega: los dedos caerían sobre el cubo.
 """
 import json, math, os, sys, time
 import numpy as np
@@ -17,7 +18,7 @@ LIM = np.array([[-110, 110], [-100, 100], [-96.8, 96.8], [-95, 95]])  # grados d
 VEL = 15        # grados/s de la articulación que más se mueve
 VEL_BAJADA = 6  # grados/s al bajar hacia la mesa
 PINZA_ABIERTA = 30  # como al coger en el dataset de colores (abre ~30)
-H_MIN = 1.5     # cm sobre la mesa: no baja de aquí
+H_MIN = 1.5     # cm sobre la mesa: el primer tramo (desde la postura actual) no baja de aquí
 AGARRES = {"azul": [-24.1, 53.5, -49.0, 88.1, -23.6]}  # motores (°) con la pinza CERRADA sobre el cubo, puesta a mano
 # con el maestro (11-dic, ver_punta.py). Con --bajar en una zona de esta lista se baja a esta postura exacta, sin cálculo:
 # el modelo 3D se equivocó dos veces con la posición de los dedos.
@@ -63,13 +64,6 @@ def resolver(p, roll=0.0, w=0.2, q0=None):
             return mejor   # sigue la misma solución
     return mejor
 
-def ejes_pinza(q):
-    """Ejes horizontales de la pinza en el tapete (unitarios) en la postura q: x de gripper_link y su perpendicular."""
-    kin.forward_kinematics(q); ex = kin.robot.get_T_world_frame("gripper_link")[:3, 0]
-    c, s = math.cos(g), math.sin(g)
-    ux = np.array([c * ex[0] + s * ex[1], -(-s * ex[0] + c * ex[1])]); ux /= np.linalg.norm(ux)
-    return ux, np.array([-ux[1], ux[0]])
-
 def exigir(cond, motivo):  # no assert: python -O se los salta
     if not cond:
         sys.exit("NO ME MUEVO: " + motivo)
@@ -100,7 +94,9 @@ if __name__ == "__main__":
         (x, y), h = zonas[args[0]], float(args[1]) if len(args) > 1 else 8.0
     else:
         x, y, h = float(args[0]), float(args[1]), float(args[2]) if len(args) > 2 else 8.0
-    agarre = np.array(AGARRES[args[0]]) + OFF if bajar is not None and args[0] in AGARRES else None
+    exigir(bajar is None or args[0] in AGARRES, f"sin postura de agarre grabada para «{args[0]}» (hay: {', '.join(AGARRES)});"
+           " bajando por cálculo los dedos caen sobre el cubo. Grábala con ver_punta.py y añádela a AGARRES")
+    agarre = np.array(AGARRES[args[0]]) + OFF if bajar is not None else None
     if agarre is not None:   # arriba y la bajada, en vertical sobre la punta de la postura grabada y con su giro de muñeca
         pa = kin.forward_kinematics(agarre)[:3, 3] * 100
         c, s_ = math.cos(g), math.sin(g); dx, dy = pa[0] - T["tx_cm"], pa[1] - T["ty_cm"]
@@ -123,7 +119,6 @@ if __name__ == "__main__":
     exigir(h >= 5, "La aproximación va por encima de 5 cm; para bajar, usa --bajar=H.")
     camino = []  # bajada en vertical cada 0,5 cm, comprobando que no salta de postura entre puntos
     if bajar is not None:
-        exigir(agarre is not None or bajar >= H_MIN, f"No bajo de {H_MIN} cm sobre la mesa.")
         prev = q
         for hh in np.arange(h - 0.5, bajar + 0.25, -0.5).tolist() + [bajar]:
             qq, ee, ii = resolver(tapete_a_robot(x, y, hh), roll, q0=prev)

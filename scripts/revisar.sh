@@ -29,8 +29,8 @@ for f in $(grep -ohE '~/[A-Za-z_]+\.(sh|py)' $(git ls-files scripts) | sed 's#~/
 for f in server.py worker.py index.html app.sh; do [ -e ~/robot_app/$f ] && { cmp -s scripts/robot_app/$f ~/robot_app/$f || mal "~/robot_app/$f distinto"; }; done
 
 echo "4. Cinemática: simulación de todas las zonas y prueba con robot falso"
-for z in amarillo rojo verde azul cruz; do
-  (cd scripts/cinematica && $PY ir_a_punto.py $z --simular --bajar=1.5 >/dev/null 2>&1) || mal "ir_a_punto $z --simular"; done
+for z in amarillo rojo verde azul cruz; do   # llegar encima de cada zona; bajar a coger lo cubre la prueba con robot falso
+  (cd scripts/cinematica && $PY ir_a_punto.py $z --simular >/dev/null 2>&1) || mal "ir_a_punto $z --simular"; done
 (cd scripts/cinematica && $PY prueba_ir_a_punto.py 2>&1 | grep -q "TODO OK") || mal "prueba_ir_a_punto.py (ejecútala para ver el fallo)"
 
 echo "5. Git"

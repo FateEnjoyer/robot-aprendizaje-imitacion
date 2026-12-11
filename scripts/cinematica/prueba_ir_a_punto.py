@@ -72,14 +72,14 @@ def rechaza(*args):   # --simular: comprobar que se niega
         return bool(e.code)   # sys.exit("motivo") = negarse; sys.exit() = simulación correcta
     return False
 
-assert rechaza("verde", "--bajar=1.0"), "baja de 1,5 cm sin negarse"
+assert rechaza("verde", "--bajar=1.5"), "baja en una zona sin postura de agarre grabada (los dedos caerían sobre el cubo)"
 assert rechaza("azul", "3"), "aproximación por debajo de 5 cm sin negarse"
-assert rechaza("-8", "10.5", "8", "--bajar=1.5"), "esquina lejana con la pinza muy inclinada sin negarse"
+assert rechaza("-8", "10.5", "8", "--bajar=1.5"), "baja en un punto sin postura de agarre grabada"
 assert rechaza("azul", "--simulr"), "opción mal escrita sin negarse"
 assert not rechaza("azul", "--bajar=1.5"), "la zona azul debería poder simularse"
 
 casos = 0
-for zona in ("azul", "rojo"):
+for zona in AGARRES:
     q0, parado, suelto = ejecutar(zona, {})
     total = len(q0) - 1
     assert total > 100 and not parado, f"{zona}: el recorrido normal no se hace ({total} órdenes)"

@@ -71,8 +71,8 @@ Formato: **síntoma** → causa → solución.
 
 ### Al bajar a coger, un dedo queda encima del cubo
 - **Causa:** la pinza del SO-101 tiene un dedo **fijo** y uno **móvil**, y el punto de referencia del URDF (`gripper_frame_link`) está en el dedo fijo. Apuntar ese punto al centro del cubo pone el dedo fijo encima y el móvil se abre hacia un lado.
-- **Solución:** desplazar el objetivo para que el cubo quede en el hueco. El desplazamiento se **midió en el robot**: con el maestro se cerró la pinza sobre un cubo centrado en la zona azul y se leyó la postura (`ver_punta.py`). El centro del cubo queda a (0,70; 1,82) cm del dedo fijo, en ejes de la pinza (eje x de `gripper_link` y su perpendicular); `ir_a_punto.py` aplica ese desplazamiento girado con la pinza en cada postura.
-- **Ojo:** el modelo 3D (URDF) daba otra dirección de apertura y con él el cubo quedó dos veces fuera de los dedos; en la pinza manda la medida real.
+- **Solución:** postura de agarre **grabada a mano**: con el maestro se cerró la pinza sobre un cubo centrado en la zona azul y se leyó la postura (`ver_punta.py`). `ir_a_punto.py --bajar` baja en vertical y acaba en esa postura, más un ajuste de 5 mm (movido por el programa, el brazo cede distinto que llevado con el maestro). En zonas sin postura grabada se niega a bajar.
+- **Ojo:** el modelo 3D (URDF) daba otra dirección de apertura de los dedos; dos intentos calculando el desplazamiento dejaron el cubo fuera. En la pinza manda la medida real.
 
 ## Hardware y sistema
 
