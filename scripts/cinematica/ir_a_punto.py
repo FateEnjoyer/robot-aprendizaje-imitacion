@@ -20,7 +20,9 @@ PINZA_ABIERTA = 30  # como al coger en el dataset de colores (abre ~30)
 H_MIN = 1.5     # cm sobre la mesa: no baja de aquí
 DEDO_FIJO_A_CUBO = 2.2  # cm: la «punta» (gripper_frame_link) es el dedo FIJO; el móvil se abre hacia el eje x de gripper_link.
 # Para que el cubo quede entre los dedos, el centro del dedo fijo va a 0,3 (hasta su cara interior) + 1,25 (medio cubo)
-# + 0,65 (holgura: la calibración yerra hasta 0,74) cm del centro del cubo, en sentido contrario a donde abre el móvil (medido con las mallas del URDF).
+# + 0,65 (holgura: la calibración yerra hasta 0,74) cm del centro del cubo, en sentido contrario a donde abre el móvil.
+# OJO, comprobado en el robot (11-dic, fotos): el móvil abre hacia el -x de gripper_link, al revés que en el URDF; por eso
+# el dedo fijo va en +x respecto al cubo. Con el signo del URDF, el cubo quedó por fuera del dedo fijo.
 INCLINACION_MAX = 35  # ° abajo: más inclinada, los dedos rozan antes que la punta calculada
 ERROR_MAX = 0.3  # cm: si el cálculo no llega a menos de esto, no se mueve
 
@@ -100,7 +102,7 @@ if __name__ == "__main__":
         cubo = np.array([x, y])
         for _ in range(3):   # la dirección cambia un poco con la postura: se repite hasta que se asienta
             qb, _, _ = resolver(tapete_a_robot(x, y, bajar))
-            x, y = cubo - DEDO_FIJO_A_CUBO * hacia_dedo_movil(qb)
+            x, y = cubo + DEDO_FIJO_A_CUBO * hacia_dedo_movil(qb)   # +: ver nota de DEDO_FIJO_A_CUBO
         print(f"Cubo en ({cubo[0]:.1f}, {cubo[1]:.1f}) cm: el dedo fijo va a ({x:.2f}, {y:.2f}) para dejarlo entre los dedos")
     p = tapete_a_robot(x, y, h)
     q, e, inc = resolver(p)
