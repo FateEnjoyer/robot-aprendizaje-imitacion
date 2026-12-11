@@ -51,7 +51,7 @@
 
 ## 11-dic-2026 · Experimento 1 de SmolVLA
 
-- Modelo traído del portátil de la 4090 por la wifi (`python3 -m http.server`); carga sin cambios en LeRobot 0.7.0.
+- Modelo traído del portátil de la 4090; entrenado con LeRobot 0.7.1, carga sin cambios en 0.7.0.
 - Cubo rojo: lo hace bien, con tirones entre tramos (mejoran con `--inference.type=rtc`). Cubo azul solo: lo coge. **Los dos cubos a la vez con la orden «azul»: se queda en medio y no coge nada.** Confirma que hace falta el dataset de colores. Detalles en [smolvla.md](smolvla.md).
 
 ## 11-dic-2026 · Dataset de colores y entrenamiento de SmolVLA
@@ -61,7 +61,7 @@
 - **Revisión de los 100:** primer y último fotograma de cada uno (el cubo pedido acaba en su recuadro en todos) y comprobación numérica (sin huecos de tiempo ni saltos, la pinza abre y cierra en todos). Solo un detalle: en el episodio 16 la cámara de la pinza cambia de color un instante (balance de blancos automático). Se deja.
 - El amarillo sale pálido en la cámara de arriba (exposición automática). Se deja así: es el único cubo de ese color y el dataset entero está grabado con esa exposición. Si al probar falla con el amarillo, se fija la exposición y se regraba todo.
 - **Entrenamiento en el portátil de la 4090** (`scripts/entrenamiento/entrenar_smolvla_colores.sh`): lote 32, 30.000 pasos, copia cada 5.000, aumento de imagen **sin saturación ni tono** (brillo, contraste, nitidez y giro/desplazamiento pequeños), VLM congelado. Ajustes revisados contra la documentación oficial, el artículo de SmolVLA y fine-tunes de la comunidad. Dataset pasado por la wifi, sin Hugging Face. 1,68 pasos/s con la gráfica al 100 %: unas 5 h.
-- **Plan de prueba:** copias de 20.000 y 30.000 pasos, disposiciones nuevas de la guía; apuntar por separado «coge un cubo» y «coge el del color pedido». Si falla al elegir color, segundo entrenamiento con la visión descongelada (`--policy.freeze_vision_encoder=false`).
+- **Plan de prueba:** copias de 10.000 a 30.000 pasos (pasarse de pasos puede hacer que memorice; ver pi0.5 más abajo), disposiciones nuevas de la guía; apuntar por separado «coge un cubo» y «coge el del color pedido». Si falla al elegir color, segundo entrenamiento con la visión descongelada (`--policy.freeze_vision_encoder=false`).
 - **pi0.5 en el GX10** (ASUS Ascent GX10, GB10, 128 GB, ARM; `scripts/entrenamiento/entrenar_pi05_gx10.sh`): entorno aparte, dataset y tokenizer por la wifi, sin cuenta de Hugging Face en ese equipo. Fine-tune completo en bf16, lote 32, **8.000 pasos**, copia cada 2.000, mismo aumento de imagen que SmolVLA. ~46 h. Problemas y decisiones en [problemas.md](problemas.md#pi05-en-el-gx10-arm-gb10).
 - **Prueba de modelos:** `probar_smolvla.sh` acepta un color (`red`, `blue`…) y convierte en la frase exacta del dataset; al parar pregunta si cogió un cubo y si era el pedido, y lo apunta en `~/resultados_smolvla.csv`.
 - **A3, cinemática inversa** (`scripts/cinematica/ir_a_punto.py`): el IK de LeRobot exige la orientación completa y la muñeca topa en 95°, así que se resuelve por mínimos cuadrados con la posición como prioridad y la inclinación como penalización. Error del cálculo < 1 mm. Alcance real a 3 cm de la mesa: zonas cercanas (~31 cm) con la pinza casi vertical (7-10°), cruz y zonas lejanas (~36-38 cm) inclinada 21-30°, esquinas lejanas (~42 cm) 45°: hay que limitar la zona de trabajo a la mitad cercana o acercar el robot.

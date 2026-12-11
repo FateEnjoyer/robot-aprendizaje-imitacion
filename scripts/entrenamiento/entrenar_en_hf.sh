@@ -1,5 +1,7 @@
 #!/bin/bash
 # ===================== CONFIGURACIÓN (cambia aquí los valores) =====================
+# El modelo que funciona (act_bloque_rojo, carpeta final) se entrenó con PASOS=20000 LOTE=8 PROCESOS=16 APARTAR=0
+# GUARDAR_CADA=20000 (sale de su train_config.json). Los valores de abajo son de otro intento.
 GRAFICA=h200        # h200 | a100-large | l40sx1 | l4x1 | a10g-large ...
 TOPE=75m            # tiempo máximo: al llegar se corta (y deja de cobrar)
 PASOS=50000         # steps de entrenamiento

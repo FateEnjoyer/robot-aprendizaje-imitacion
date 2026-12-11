@@ -14,7 +14,7 @@
 |---|---|---|---|
 | Tamaño | 450 M | ~4.100 M | ~3.300 M |
 | Afinar en una GPU de portátil | Sí | Solo congelando casi todo (la documentación usa 80 GB) | Igual que pi0.5 |
-| Ejecutar en la RTX 4060 (8 GB) | Sin problema | Muy justo | Muy justo |
+| Ejecutar en la RTX 4060 (8 GB) | Sin problema | No cabe (solo los pesos en bf16 ocupan ~8 GB) | Muy justo |
 | Preentrenado con brazos SO-100/101 | **Sí** | No específicamente | No |
 | Generalización | Buena | La mejor | Inferior a pi0.5 |
 

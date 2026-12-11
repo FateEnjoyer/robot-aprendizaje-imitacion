@@ -8,7 +8,7 @@ Formato: **síntoma** → causa → solución.
 - **Causa:** ACT predice un tramo de 100 acciones (`chunk_size`) y, por defecto, lo ejecuta entero (`n_action_steps: 100`) antes de volver a mirar. Al pasar de un tramo a otro hay un salto y una pausa mientras calcula.
 - **Solución (sin reentrenar):** en `lerobot-rollout`
   ```
-  --interpolation_multiplier=2 --policy.n_action_steps=1 --policy.temporal_ensemble_coeff=0.01
+  --interpolation_multiplier=2 --policy.n_action_steps=1 --policy.temporal_ensemble_coeff=0.005
   ```
   La interpolación manda órdenes a 60 Hz. El *temporal ensembling* recalcula en cada paso y promedia los tramos que se solapan; la inferencia tarda ~15 ms en la RTX 4060, así que cabe en los 33 ms de cada paso.
 
