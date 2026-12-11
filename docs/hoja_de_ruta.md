@@ -18,8 +18,8 @@ flowchart TD
     B4["🔄 B4 · SmolVLA de colores<br/>obedece la orden"]
     A1["✅ A1 · Detectar cubos<br/>color y posición en la imagen"]
     A2["✅ A2 · Calibrar cámara y mesa<br/>píxel → cm"]
-    A3["🔄 A3 · Cinemática inversa<br/>la pinza toca un punto X,Y"]
-    A4["⬜ A4 · Coger y dejar<br/>secuencia completa"]
+    A3["✅ A3 · Cinemática inversa<br/>la pinza toca un punto X,Y"]
+    A4["🔄 A4 · Coger y dejar<br/>secuencia completa"]
     A5["⬜ A5 · Órdenes por color"]
     C["⬜ C · Comparar A frente a B<br/>mismos cubos, mismas pruebas"]
     D["⬜ D · Combinar<br/>la visión localiza, la IA agarra"]
@@ -69,11 +69,13 @@ flowchart TD
 - *10-dic:* píxel → cm del tapete (`calibracion/tapete.json`, zonas de depósito incluidas) y tapete → robot con 8 puntos (`calibracion/robot_tapete.json`, 2,7 mm de error medio).
 - Ojo: la homografía vale para el **plano de la mesa**. La cara de arriba de un cubo está unos cm más alta y la cámara la ve desplazada (paralaje); hay que corregirlo con la altura del cubo.
 
-### A3 · Cinemática inversa 🔄
+### A3 · Cinemática inversa ✅
 - URDF del SO-101 con el desfase del codo de la calibración. El IK de LeRobot (`placo`) exige la orientación completa y no sirve aquí; solver propio por mínimos cuadrados (`scripts/cinematica/ir_a_punto.py`).
 - **Hito:** se le da un punto X, Y y la punta de la pinza lo toca.
+- Para coger, el modelo 3D falla con los dedos (la «punta» es el dedo fijo y la apertura real no coincide): en la zona azul se usa una postura de agarre grabada a mano con el maestro, más un ajuste de 5 mm.
 
-### A4 · Coger y dejar ⬜
+### A4 · Coger y dejar 🔄
+- 11-dic: en la zona azul baja, cierra, sube el cubo y lo vuelve a dejar ✅. Falta llevarlo a otro recuadro y que valga fuera de las posturas grabadas.
 - Secuencia: encima → bajar → cerrar → subir → recuadro → abrir → reposo, con movimiento suave.
 - **Hito:** 10 de 10 cubos cogidos en posiciones al azar por todo el recuadro.
 
