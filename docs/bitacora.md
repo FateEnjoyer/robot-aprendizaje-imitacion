@@ -48,3 +48,17 @@
 - Ajuste por mínimos cuadrados con los 4 puntos: la posición del tapete respecto al robot queda con **~1,3 cm de error medio** (esquina superior izquierda del recuadro a ~39,6 cm de la base). Con 4 puntos no se puede saber qué articulación está desfasada. Siguiente: 8-10 puntos con la pinza vertical y a distintas alturas.
 - Alcance: las esquinas lejanas del recuadro (~39 cm) **no se alcanzan con la pinza vertical**; habrá que limitar la zona de trabajo o acercar el robot.
 - **Calibración robot ↔ tapete con 8 puntos** (esquinas, cruz, encima de un cubo, centros de 3 zonas): con un desfase de −7,3° en el codo, **error medio 2,7 mm y máximo 7,4 mm**. Suficiente para coger un cubo de 2,5 cm. Guardado en `calibracion/robot_tapete.json`. Validado con la zona azul, que no entró en el ajuste: **3 mm de error**. Siguiente: cinemática inversa, que el brazo vaya solo a un punto del tapete.
+
+## 11-dic-2026 · Experimento 1 de SmolVLA
+
+- Modelo traído del portátil de la 4090 por la wifi (`python3 -m http.server`); carga sin cambios en LeRobot 0.7.0.
+- Cubo rojo: lo hace bien, con tirones entre tramos (mejoran con `--inference.type=rtc`). Cubo azul solo: lo coge. **Los dos cubos a la vez con la orden «azul»: se queda en medio y no coge nada.** Confirma que hace falta el dataset de colores. Detalles en [smolvla.md](smolvla.md).
+
+## 11-dic-2026 · Dataset de colores y entrenamiento de SmolVLA
+
+- **Guía de colocación** (`scripts/vision/guia_cubos.py`): sortea una disposición de los 4 cubos y la dibuja sobre la cámara de arriba en el navegador; marca cada cubo cuando está en su sitio. Se integra en la grabación (`scripts/grabar_colores.sh <color> [N]`): en cada reset sortea una disposición nueva.
+- **Dataset `so101_colores`: 100 episodios**, 25 por color (rojo, azul, verde, amarillo), los 4 cubos siempre en la mesa en posiciones al azar. Orden: «Pick up the {color} cube and place it in the {color} square». 37.011 fotogramas a 30 fps.
+- **Revisión de los 100:** primer y último fotograma de cada uno (el cubo pedido acaba en su recuadro en todos) y comprobación numérica (sin huecos de tiempo ni saltos, la pinza abre y cierra en todos). Solo un detalle: en el episodio 16 la cámara de la pinza cambia de color un instante (balance de blancos automático). Se deja.
+- El amarillo sale pálido en la cámara de arriba (exposición automática). Se deja así: es el único cubo de ese color y el dataset entero está grabado con esa exposición. Si al probar falla con el amarillo, se fija la exposición y se regraba todo.
+- **Entrenamiento en el portátil de la 4090** (`scripts/entrenamiento/entrenar_smolvla_colores.sh`): lote 32, 30.000 pasos, copia cada 5.000, aumento de imagen **sin saturación ni tono** (brillo, contraste, nitidez y giro/desplazamiento pequeños), VLM congelado. Ajustes revisados contra la documentación oficial, el artículo de SmolVLA y fine-tunes de la comunidad. Dataset pasado por la wifi, sin Hugging Face. 1,68 pasos/s con la gráfica al 100 %: unas 5 h.
+- **Plan de prueba:** copias de 20.000 y 30.000 pasos, disposiciones nuevas de la guía; apuntar por separado «coge un cubo» y «coge el del color pedido». Si falla al elegir color, segundo entrenamiento con la visión descongelada (`--policy.freeze_vision_encoder=false`).

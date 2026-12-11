@@ -11,7 +11,7 @@ ORDEN=${3:-$TAREA}   # por defecto, la misma frase que en el dataset
 echo "Modelo: $M"; echo "Orden: $ORDEN"
 echo "El robot se movera SOLO durante $SEG s (0 = sin limite)."
 read -p "Pulsa Enter para empezar (Ctrl+C para parar en cualquier momento)..."
-lerobot-rollout --strategy.type=base --policy.path="$M/pretrained_model" --policy.device=cuda \
+lerobot-rollout --strategy.type=base --policy.path="$M/pretrained_model" --policy.device=cuda --inference.type=rtc --inference.rtc.execution_horizon=20 \
   --robot.type=so101_follower --robot.port=$F --robot.id=bravo_follower --robot.cameras="$CAMS" \
   --rename_map='{"observation.images.arriba": "observation.images.camera1", "observation.images.pinza": "observation.images.camera2"}' \
   --task="$ORDEN" --duration=$SEG --fps=30 --interpolation_multiplier=2 2>&1 | tee -a ~/probar_smolvla.log

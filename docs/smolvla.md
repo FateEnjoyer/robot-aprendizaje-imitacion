@@ -112,3 +112,9 @@ Antes de grabar el dataset de colores: afinar SmolVLA con los 40 episodios del c
 3. Rojo y azul a la vez, orden «azul»: ¿hace caso a la orden?
 
 **Hipótesis:** la 1 sí; la 3 probablemente no. El VLM sabe qué es «azul», pero el experto de acciones nunca ha visto que cambiar la orden cambie la acción correcta. Si la 3 falla, queda demostrado por qué hace falta el dataset de colores.
+
+**Resultado (11-dic-2026, paso 20.000):** la hipótesis se cumple.
+
+1. Rojo: coge el cubo y lo deja en el recuadro, como ACT. Va a tirones: tarda unos 140 ms en cada tramo de 50 acciones y el robot se para. Con `--inference.type=rtc` el bucle va a 30 Hz sin pausas, pero se notan los empalmes. ACT iba más suave porque predice en cada fotograma y promedia (`temporal_ensemble`), cosa que SmolVLA no puede hacer.
+2. Solo el azul, orden «azul»: lo coge y lo deja. No prueba que distinga colores: estaba en la misma posición que el rojo del entrenamiento.
+3. Rojo y azul a la vez, orden «azul»: va a un punto entre los dos cubos y no coge nada. La orden no le sirve para elegir. **Hace falta el dataset de colores.**
