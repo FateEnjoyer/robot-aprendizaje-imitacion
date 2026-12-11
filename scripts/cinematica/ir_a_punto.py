@@ -18,11 +18,10 @@ VEL = 15        # grados/s de la articulación que más se mueve
 VEL_BAJADA = 6  # grados/s al bajar hacia la mesa
 PINZA_ABIERTA = 30  # como al coger en el dataset de colores (abre ~30)
 H_MIN = 1.5     # cm sobre la mesa: no baja de aquí
-DEDO_FIJO_A_CUBO = 2.2  # cm: la «punta» (gripper_frame_link) es el dedo FIJO; el móvil se abre hacia el eje x de gripper_link.
-# Para que el cubo quede entre los dedos, el centro del dedo fijo va a 0,3 (hasta su cara interior) + 1,25 (medio cubo)
-# + 0,65 (holgura: la calibración yerra hasta 0,74) cm del centro del cubo, en sentido contrario a donde abre el móvil.
-# OJO, comprobado en el robot (11-dic, fotos): el móvil abre hacia el -x de gripper_link, al revés que en el URDF; por eso
-# el dedo fijo va en +x respecto al cubo. Con el signo del URDF, el cubo quedó por fuera del dedo fijo.
+CUBO_DESDE_DEDO_FIJO = (0.70, 1.82)  # cm: dónde queda el centro del cubo respecto a la «punta» (gripper_frame_link, que es
+# el dedo FIJO) cuando la pinza lo coge bien, en ejes de la pinza: (eje x de gripper_link, su perpendicular), en el tapete.
+# MEDIDO en el robot (11-dic): cubo centrado en la zona azul, pinza cerrada sobre él a mano con el maestro.
+# (El modelo 3D daba otra dirección y en la prueba real el cubo quedó fuera de los dedos.)
 INCLINACION_MAX = 35  # ° abajo: más inclinada, los dedos rozan antes que la punta calculada
 ERROR_MAX = 0.3  # cm: si el cálculo no llega a menos de esto, no se mueve
 
@@ -62,11 +61,12 @@ def resolver(p, roll=0.0, w=0.2, q0=None):
             return mejor   # sigue la misma solución
     return mejor
 
-def hacia_dedo_movil(q):
-    """Dirección horizontal (en cm del tapete, unitaria) hacia la que se abre el dedo móvil, en la postura q."""
+def ejes_pinza(q):
+    """Ejes horizontales de la pinza en el tapete (unitarios) en la postura q: x de gripper_link y su perpendicular."""
     kin.forward_kinematics(q); ex = kin.robot.get_T_world_frame("gripper_link")[:3, 0]
     c, s = math.cos(g), math.sin(g)
-    d = np.array([c * ex[0] + s * ex[1], -(-s * ex[0] + c * ex[1])]); return d / np.linalg.norm(d)
+    ux = np.array([c * ex[0] + s * ex[1], -(-s * ex[0] + c * ex[1])]); ux /= np.linalg.norm(ux)
+    return ux, np.array([-ux[1], ux[0]])
 
 def exigir(cond, motivo):  # no assert: python -O se los salta
     if not cond:
@@ -102,7 +102,8 @@ if __name__ == "__main__":
         cubo = np.array([x, y])
         for _ in range(3):   # la dirección cambia un poco con la postura: se repite hasta que se asienta
             qb, _, _ = resolver(tapete_a_robot(x, y, bajar))
-            x, y = cubo + DEDO_FIJO_A_CUBO * hacia_dedo_movil(qb)   # +: ver nota de DEDO_FIJO_A_CUBO
+            ux, uy = ejes_pinza(qb)
+            x, y = cubo - CUBO_DESDE_DEDO_FIJO[0] * ux - CUBO_DESDE_DEDO_FIJO[1] * uy
         print(f"Cubo en ({cubo[0]:.1f}, {cubo[1]:.1f}) cm: el dedo fijo va a ({x:.2f}, {y:.2f}) para dejarlo entre los dedos")
     p = tapete_a_robot(x, y, h)
     q, e, inc = resolver(p)

@@ -78,7 +78,7 @@ assert rechaza("azul", "--simulr"), "opción mal escrita sin negarse"
 assert not rechaza("azul", "--bajar=1.5"), "la zona azul debería poder simularse"
 
 casos = 0
-for zona in ("azul", "amarillo"):   # rojo: con el dedo fijo al otro lado, pasa del límite de inclinación
+for zona in ("azul", "rojo"):
     q0, parado, suelto = ejecutar(zona, {})
     total = len(q0) - 1
     assert total > 100 and not parado, f"{zona}: el recorrido normal no se hace ({total} órdenes)"
