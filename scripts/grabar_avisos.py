@@ -1,4 +1,4 @@
-# Lanza lerobot-record con avisos claros en español: voz, notificación y cartel en la terminal.
+# Lanza lerobot-record con avisos claros en español: notificación y cartel en la terminal.
 import os, re, select, subprocess, sys, time
 import lerobot.scripts.lerobot_record as rec
 

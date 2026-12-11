@@ -1,6 +1,6 @@
 # Robot por aprendizaje por imitación (SO-101 + LeRobot)
 
-Brazo robótico **SO-101** que aprende una tarea copiando demostraciones humanas: se teleopera con un segundo brazo (maestro), se graban los episodios con dos cámaras, se entrena una red neuronal (**ACT**) y el robot repite la tarea solo.
+Brazo robótico **SO-101** que aprende una tarea copiando demostraciones humanas: se teleopera con un segundo brazo (maestro), se graban los episodios con dos cámaras, se entrena una red neuronal (**ACT**; para seguir órdenes de texto, los VLA **SmolVLA** y **pi0.5**) y el robot repite la tarea solo.
 
 **Primera tarea (hecha):** coger el bloque rojo y dejarlo en el recuadro de borde rojo. ACT la completa de forma autónoma y con movimiento fluido (10-dic-2026).
 **Fase actual (11-dic-2026):** 4 cubos de colores en la mesa y el robot coge el que pide la orden de texto: dataset de 100 episodios grabado, SmolVLA y pi0.5 entrenando.
@@ -14,7 +14,7 @@ Brazo robótico **SO-101** que aprende una tarea copiando demostraciones humanas
 | Pieza | Detalle |
 |---|---|
 | Brazos | 2 × SO-101: seguidor (`bravo_follower`) y maestro (`bravo_leader`), servos Feetech, USB serie CH343 |
-| Cámaras | 2 × USB2.0_CAM1 (Sonix): **pinza** (en la muñeca) y **arriba** (vista cenital), 640×480 MJPG a 30 fps |
+| Cámaras | 2 × USB2.0_CAM1 (Sonix): **pinza** (en la muñeca) y **arriba** (vista cenital), 640×480 MJPG a 30 fps. Pinza con exposición manual 80 (la fija `robots_comun.sh` en cada grabación y prueba); arriba en automático |
 | Ordenador | Portátil Acer Nitro, RTX 4060 Laptop 8 GB, Ubuntu 24.04 |
 | Software | LeRobot 0.7.0 (entorno conda `lerobot`, Python 3.12) |
 | Entrenamiento | Hugging Face Jobs (ACT), portátil con RTX 4090 (SmolVLA), ASUS Ascent GX10 (pi0.5) |

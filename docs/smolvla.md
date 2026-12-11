@@ -73,7 +73,7 @@ lerobot-train \
   --policy.path=lerobot/smolvla_base \
   --dataset.repo_id=Panchesco4/so101_bloque_rojo \
   --rename_map='{"observation.images.arriba": "observation.images.camera1", "observation.images.pinza": "observation.images.camera2"}' \
-  --batch_size=8 --steps=20000 --save_freq=5000 \
+  --batch_size=16 --steps=20000 --save_freq=5000 \
   --policy.device=cuda --policy.push_to_hub=false \
   --output_dir=outputs/train/smolvla_bloque_rojo --job_name=smolvla_bloque_rojo
 ```
