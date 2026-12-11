@@ -51,6 +51,14 @@ def resolver(p, roll=0.0, w=0.2):
             mejor = (q.copy(), e, inclinacion(Fm))
     return mejor
 
+def exigir(cond, motivo):  # no assert: python -O se los salta
+    if not cond:
+        sys.exit("NO ME MUEVO: " + motivo)
+
+def altura_min_tramo(desde, hasta):
+    """Altura mínima (cm sobre la mesa) de la punta a lo largo de un tramo interpolado en articulaciones (ángulos de motor)."""
+    return min(kin.forward_kinematics(desde + (hasta - desde) * t + OFF)[2, 3] * 100 - T["z_mesa_cm"] for t in np.linspace(0, 1, 21))
+
 def mover(robot, desde, hasta, pinza, vel=VEL):
     pasos = max(int(np.abs(hasta - desde).max() / vel * 50), 1)
     for k in range(1, pasos + 1):
@@ -76,15 +84,15 @@ if __name__ == "__main__":
     motor = q - OFF
     print(f"Tapete ({x}, {y}) cm, {h} cm sobre la mesa -> robot ({p[0]:.1f}, {p[1]:.1f}, {p[2]:.1f}) cm, a {math.hypot(p[0], p[1]):.1f} cm de la base")
     print(f"Error del cálculo {e * 10:.1f} mm, pinza inclinada {inc:.0f}°. Motores (°): " + " ".join(f"{a}={v:.1f}" for a, v in zip(ARTIC[:4], motor)))
-    assert e < ERROR_MAX, "No llega a ese punto: no me muevo."
-    assert h >= 5, "La aproximación va por encima de 5 cm; para bajar, usa --bajar=H."
+    exigir(e < ERROR_MAX, "No llega a ese punto: no me muevo.")
+    exigir(h >= 5, "La aproximación va por encima de 5 cm; para bajar, usa --bajar=H.")
     camino = []  # bajada en vertical cada 0,5 cm, comprobando que no salta de postura entre puntos
     if bajar is not None:
-        assert bajar >= H_MIN, f"No bajo de {H_MIN} cm sobre la mesa."
+        exigir(bajar >= H_MIN, f"No bajo de {H_MIN} cm sobre la mesa.")
         prev = q
         for hh in np.arange(h - 0.5, bajar + 0.25, -0.5).tolist() + [bajar]:
             qq, ee, ii = resolver(tapete_a_robot(x, y, hh))
-            assert ee < ERROR_MAX and np.abs(qq[:4] - prev[:4]).max() < 10, f"Bajada no segura a {hh:.1f} cm (error {ee*10:.1f} mm)"
+            exigir(ee < ERROR_MAX and np.abs(qq[:4] - prev[:4]).max() < 10, f"Bajada no segura a {hh:.1f} cm (error {ee*10:.1f} mm)")
             camino.append(qq - OFF); prev = qq
         print(f"Bajada hasta {bajar} cm: {len(camino)} puntos, pinza inclinada {ii:.0f}° abajo. Motores abajo (°): {np.round(camino[-1][:4], 1)}")
     if simular:
@@ -96,6 +104,9 @@ if __name__ == "__main__":
     inicio = np.array([obs[f"{a}.pos"] for a in ARTIC]); pinza = obs["gripper.pos"]
     destino = motor  # wrist_roll a 0, como en el cálculo: con la muñeca girada la punta se desplaza (25° ≈ 3 mm)
     hecho = []  # puntos de la bajada ya alcanzados: al salir, se sube por ellos en vertical
+    hmin, h0 = altura_min_tramo(inicio, destino), altura_min_tramo(inicio, inicio)
+    # el reposo puede estar casi en la mesa: lo que no se permite es bajar por debajo de donde ya está (ni de H_MIN)
+    exigir(hmin >= min(H_MIN, h0) - 0.5, f"el tramo desde la postura actual baja a {hmin:.1f} cm de la mesa (sale de {h0:.1f}); súbelo antes con el maestro")
     try:
         input(f"Postura actual (°): {np.round(inicio, 1)}\nIrá a {VEL}°/s. Enter para mover (Ctrl+C para cancelar)... ")
         mover(robot, inicio, destino, pinza)
@@ -110,12 +121,15 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         print("\nParado. Enter para volver a la postura de partida...")
         input()
-    obs = robot.get_observation()
-    actual = np.array([obs[f"{a}.pos"] for a in ARTIC]); g_actual = obs["gripper.pos"]
-    if hecho:  # si ha empezado a bajar (también tras Ctrl+C), primero sube en vertical por los puntos ya recorridos
-        for b in hecho[::-1]:
-            mover(robot, actual, b, g_actual, vel=VEL_BAJADA); actual = b
-    mover_pinza(robot, actual, g_actual, pinza)  # la deja como estaba, poco a poco
-    mover(robot, actual, inicio, pinza)
+    try:  # la vuelta
+        obs = robot.get_observation()
+        actual = np.array([obs[f"{a}.pos"] for a in ARTIC]); g_actual = obs["gripper.pos"]
+        if hecho:  # si ha empezado a bajar (también tras Ctrl+C), primero sube en vertical por los puntos ya recorridos
+            for b in hecho[::-1]:
+                mover(robot, actual, b, g_actual, vel=VEL_BAJADA); actual = b
+        mover_pinza(robot, actual, g_actual, pinza)  # la deja como estaba, poco a poco
+        mover(robot, actual, inicio, pinza)
+    except KeyboardInterrupt:  # otro Ctrl+C a mitad de la vuelta: quieto y CON fuerza (desconectar lo soltaría y caería)
+        sys.exit("\nParado a mitad de la vuelta: el brazo se queda quieto con fuerza. Para subirlo, vuelve a lanzar el script (no baja de donde está); si no, sujétalo y quita la alimentación.")
     time.sleep(0.5)
     robot.disconnect()
