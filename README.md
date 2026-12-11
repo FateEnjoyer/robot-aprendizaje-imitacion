@@ -42,6 +42,12 @@ bash scripts/robot_app/app.sh         # app web: cámaras en vivo + botones (htt
 `scripts/robots_comun.sh` reúne los puertos de los brazos, las cámaras y la tarea; lo cargan todos los demás. Los scripts lo buscan en `~` (igual que `grabar_avisos.py` y `exposicion_pinza.py`): copiar esos tres a la carpeta personal antes de usarlos.
 Las cámaras se identifican por **puerto USB del portátil** (pinza = puerto 2, arriba = puerto 4), no por `/dev/videoN`.
 
+## Fuera del repo
+
+- URDF del SO-101 (para la cinemática): `git clone https://github.com/TheRobotStudio/SO-ARM100 ~/so101_urdf_src/repo` (se usa `Simulation/SO101/so101_new_calib.urdf`).
+- Datasets en `~/datasets/` y modelos en `~/modelos/` (no se suben a git).
+- Los scripts de entrenamiento en otros equipos bajan el dataset del portátil por la red local; la IP por defecto (192.168.1.60) es la del portátil.
+
 ## Documentación
 
 - [Hoja de ruta](docs/hoja_de_ruta.md): etapas e hitos hasta el objetivo final.

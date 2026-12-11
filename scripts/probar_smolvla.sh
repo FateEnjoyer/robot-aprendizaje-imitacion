@@ -18,7 +18,10 @@ lerobot-rollout --strategy.type=base --policy.path="$M/pretrained_model" --polic
   --robot.type=so101_follower --robot.port=$F --robot.id=bravo_follower --robot.cameras="$CAMS" \
   --rename_map='{"observation.images.arriba": "observation.images.camera1", "observation.images.pinza": "observation.images.camera2"}' \
   --task="\"$ORDEN\"" --duration=$SEG --fps=30 --interpolation_multiplier=2 2>&1 | tee -a ~/probar_smolvla.log
+R=${PIPESTATUS[0]}
 trap - INT
+# 0 = terminó; 130 = parado con Ctrl+C. Otro código = no llegó a moverse (cámara ocupada, etc.): no se apunta nada
+case $R in 0|130) ;; *) echo "lerobot-rollout falló (código $R): no se apunta resultado. Mira ~/probar_smolvla.log"; exit 1;; esac
 # Resultado, para comparar modelos: se apunta en ~/resultados_smolvla.csv
 read -p "¿Cogio algun cubo? (s/n) " A; read -p "¿Era el del color pedido y acabo en su recuadro? (s/n) " B
 echo "$(date +%F_%T),$(basename $(dirname $M))/$(basename $M),${3:-defecto},$A,$B" >> ~/resultados_smolvla.csv

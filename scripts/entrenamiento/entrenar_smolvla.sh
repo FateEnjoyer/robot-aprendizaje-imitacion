@@ -2,6 +2,7 @@
 # Entrena SmolVLA con el dataset del cubo rojo (lote 16, 20.000 pasos, copia cada 5.000). No sube nada a internet.
 source ~/miniforge3/etc/profile.d/conda.sh 2>/dev/null || source ~/anaconda3/etc/profile.d/conda.sh 2>/dev/null
 conda activate lerobot
+set -o pipefail
 cd ~
 lerobot-train \
   --policy.path=lerobot/smolvla_base \

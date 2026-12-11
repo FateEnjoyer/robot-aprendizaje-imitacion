@@ -4,9 +4,9 @@ ENTRENAR ACT (entrenar.sh) EN EL EQUIPO CON LA 4090 (Ubuntu). SmolVLA de colores
      conda create -y -n lerobot python=3.12
      conda activate lerobot
      conda install -y -c conda-forge ffmpeg
-     pip install "lerobot[smolvla]==0.7.0"   # [smolvla] solo hace falta para SmolVLA
+     pip install "lerobot[training,smolvla]==0.7.0"   # [training] trae datasets; [smolvla] solo para SmolVLA
 2. Copiar esta carpeta entera al equipo, más so101_bloque_rojo.tar (el dataset; no está en el repo).
 3. conda activate lerobot && bash entrenar.sh
 4. Al terminar, traer al portátil la carpeta:
-     outputs/train/act_bloque_rojo/checkpoints   (todos los guardados, ~2 GB) + entrenamiento.log
+     outputs/train/act_bloque_rojo/checkpoints   (todos los guardados, ~5 GB estimado: modelo + estado del optimizador) + entrenamiento.log
 Dataset: 40 episodios, ~20 s cada uno, 30 fps, cámaras "pinza" y "arriba" (640x480).

@@ -12,15 +12,20 @@ for f in $(git ls-files '*.py'); do $PY -m py_compile "$f" 2>/dev/null || mal "p
 for f in $(git ls-files '*.json'); do $PY -m json.tool "$f" >/dev/null 2>&1 || mal "json: $f"; done
 
 echo "2. Rutas y enlaces de los documentos"
-for p in $(grep -ohE '(scripts|docs|calibracion)/[A-Za-z0-9_./-]+\.(py|sh|md|json|txt|jpg|gif|mp4)' README.md docs/*.md | sort -u); do
+MDS=$(git ls-files '*.md')
+for p in $(grep -ohE '(scripts|docs|calibracion)/[A-Za-z0-9_./-]+\.(py|sh|md|json|txt|jpg|gif|mp4)' $MDS | sort -u); do
   [ -e "$p" ] || mal "no existe $p"; done
-for f in README.md docs/*.md; do
-  grep -oE '\]\([^)#]+' "$f" | sed 's/^](//' | grep -v '^http' | while read -r l; do [ -e "$(dirname "$f")/$l" ] || echo "  ✗ enlace roto en $f: $l"; done
-done | tee /dev/stderr | grep -q . && FALLOS=$((FALLOS + 1))
+for f in $MDS; do
+  for l in $(grep -oE '\]\([^)# ]+' "$f" | sed 's/^](//' | grep -v '^http'); do   # sin #ancla ni "título"
+    [ -e "$(dirname "$f")/$l" ] || mal "enlace roto en $f: $l"; done
+done
 
 echo "3. Copias en ~ iguales a las del repo (los scripts se ejecutan desde ~)"
-for f in robots_comun.sh grabar_avisos.py exposicion_pinza.py grabar_bloque.sh grabar_colores.sh practicar.sh calibrar.sh probar_modelo.sh probar_smolvla.sh entrenar_en_hf.sh; do
-  r=$(git ls-files "*/$f" | head -1); [ -e ~/"$f" ] && { cmp -s "$r" ~/"$f" || mal "~/$f distinto de $r"; }; done
+# lista sacada de los propios scripts (los ~/X.sh|py que se usan) más los que se lanzan a mano desde ~
+for f in $(grep -ohE '~/[A-Za-z_]+\.(sh|py)' $(git ls-files scripts) | sed 's#~/##' | sort -u) practicar.sh calibrar.sh prueba_smolvla.sh; do
+  r=$(git ls-files "scripts/$f" "scripts/*/$f" | head -1); [ -n "$r" ] || continue   # no es del repo (p. ej. un log)
+  [ -e ~/"$f" ] || { mal "falta la copia ~/$f"; continue; }
+  cmp -s "$r" ~/"$f" || mal "~/$f distinto de $r"; done
 for f in server.py worker.py index.html app.sh; do [ -e ~/robot_app/$f ] && { cmp -s scripts/robot_app/$f ~/robot_app/$f || mal "~/robot_app/$f distinto"; }; done
 
 echo "4. Cinemática: simulación de todas las zonas y prueba con robot falso"
@@ -30,6 +35,7 @@ for z in amarillo rojo verde azul cruz; do
 
 echo "5. Git"
 [ -z "$(git status --porcelain)" ] || mal "hay cambios sin subir: $(git status --porcelain | wc -l) archivos"
-git fetch -q 2>/dev/null; [ "$(git rev-parse @)" = "$(git rev-parse @{u} 2>/dev/null)" ] || mal "la rama no coincide con GitHub (falta push o pull)"
+git fetch -q 2>/dev/null || mal "sin conexión con GitHub: no puedo comprobar que está subido"
+[ "$(git rev-parse @)" = "$(git rev-parse @{u} 2>/dev/null)" ] || mal "la rama no coincide con GitHub (falta push o pull)"
 
 echo; [ $FALLOS -eq 0 ] && echo "REVISIÓN OK ($(date +%F))" || { echo "$FALLOS FALLOS"; exit 1; }

@@ -9,4 +9,4 @@ lerobot-calibrate --robot.type=so101_follower --robot.port=$F --robot.id=bravo_f
 echo; echo "=== 2/2 LEADER (bravo_leader) ==="
 read -p "Pulsa Enter para calibrar el leader..."
 lerobot-calibrate --teleop.type=so101_leader --teleop.port=$L --teleop.id=bravo_leader || { echo "Fallo en leader"; read; exit 1; }
-echo; echo "LISTO."; exec bash --rcfile ~/.robots-bashrc
+echo; echo "LISTO."; [ -f ~/.robots-bashrc ] && exec bash --rcfile ~/.robots-bashrc; exec bash   # terminal abierta (~/.robots-bashrc activa el entorno; no está en el repo)

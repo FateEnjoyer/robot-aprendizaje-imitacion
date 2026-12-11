@@ -18,6 +18,7 @@ VEL = 15        # grados/s de la articulación que más se mueve
 VEL_BAJADA = 6  # grados/s al bajar hacia la mesa
 PINZA_ABIERTA = 30  # como al coger en el dataset de colores (abre ~30)
 H_MIN = 1.5     # cm sobre la mesa: no baja de aquí
+INCLINACION_MAX = 35  # ° abajo: más inclinada, los dedos rozan antes que la punta calculada
 ERROR_MAX = 0.3  # cm: si el cálculo no llega a menos de esto, no se mueve
 
 tap = json.load(open(os.path.join(RAIZ, "calibracion", "tapete.json")))
@@ -32,15 +33,18 @@ def tapete_a_robot(x, y, h):
 def inclinacion(Fm):
     return math.degrees(math.acos(max(-1, min(1, -Fm[2, 2]))))
 
-def resolver(p, roll=0.0, w=0.2):
+def resolver(p, roll=0.0, w=0.2, q0=None):
     """Ángulos del modelo (grados) para llevar la punta a p (cm, ejes del robot). Devuelve (q, error_cm, inclinación°).
     El IK de LeRobot exige la orientación completa y la muñeca topa en 95°: aquí, mínimos cuadrados con la posición
-    como prioridad y la inclinación como penalización suave."""
+    como prioridad y la inclinación como penalización suave. Con q0, primero intenta seguir desde esa postura
+    (en la bajada evita saltar a otra solución entre puntos)."""
     def res(q):
         Fm = kin.forward_kinematics(q); return np.r_[Fm[:3, 3] * 100 - p, w * inclinacion(Fm) / 10]
     mejor = None
-    for s in ([50, -50, 90], [30, -30, 60], [60, -70, 95], [0, 0, 45]):
-        q = np.r_[-math.degrees(math.atan2(p[1], p[0])), s, roll]  # signo: pan + gira hacia Y negativa
+    pan = -math.degrees(math.atan2(p[1], p[0]))  # signo: pan + gira hacia Y negativa
+    semillas = ([q0[:4]] if q0 is not None else []) + [np.r_[pan, s] for s in ([50, -50, 90], [30, -30, 60], [60, -70, 95], [0, 0, 45])]
+    for k, s in enumerate(semillas):
+        q = np.r_[s, roll]
         for _ in range(60):
             r = res(q); J = np.zeros((4, 4))
             for j in range(4):
@@ -49,6 +53,8 @@ def resolver(p, roll=0.0, w=0.2):
         Fm = kin.forward_kinematics(q); e = np.linalg.norm(Fm[:3, 3] * 100 - p)
         if mejor is None or (e, inclinacion(Fm)) < (mejor[1], mejor[2]):
             mejor = (q.copy(), e, inclinacion(Fm))
+        if k == 0 and q0 is not None and e < ERROR_MAX:
+            return mejor   # sigue la misma solución
     return mejor
 
 def exigir(cond, motivo):  # no assert: python -O se los salta
@@ -74,6 +80,8 @@ def mover_pinza(robot, q, desde, hasta):
 if __name__ == "__main__":
     bajar = next((float(a.split("=")[1]) for a in sys.argv if a.startswith("--bajar=")), None)
     args = [a for a in sys.argv[1:] if not a.startswith("--")]; simular = "--simular" in sys.argv
+    raros = [a for a in sys.argv[1:] if a.startswith("--") and a != "--simular" and not a.startswith("--bajar=")]
+    exigir(not raros, f"opción desconocida {raros} (¿--simular mal escrito? no me arriesgo a mover el robot)")
     zonas = {k: v["centro_cm"] for k, v in tap["zonas"].items()} | {"cruz": [8.0, 5.25]}
     if args and args[0] in zonas:
         (x, y), h = zonas[args[0]], float(args[1]) if len(args) > 1 else 8.0
@@ -91,14 +99,17 @@ if __name__ == "__main__":
         exigir(bajar >= H_MIN, f"No bajo de {H_MIN} cm sobre la mesa.")
         prev = q
         for hh in np.arange(h - 0.5, bajar + 0.25, -0.5).tolist() + [bajar]:
-            qq, ee, ii = resolver(tapete_a_robot(x, y, hh))
+            qq, ee, ii = resolver(tapete_a_robot(x, y, hh), q0=prev)
             exigir(ee < ERROR_MAX and np.abs(qq[:4] - prev[:4]).max() < 10, f"Bajada no segura a {hh:.1f} cm (error {ee*10:.1f} mm)")
             camino.append(qq - OFF); prev = qq
+        exigir(ii <= INCLINACION_MAX, f"abajo la pinza va inclinada {ii:.0f}° (máx. {INCLINACION_MAX}°): zona demasiado lejos")
         print(f"Bajada hasta {bajar} cm: {len(camino)} puntos, pinza inclinada {ii:.0f}° abajo. Motores abajo (°): {np.round(camino[-1][:4], 1)}")
     if simular:
         sys.exit()
     from lerobot.robots.so_follower import SO101Follower, SO101FollowerConfig
-    robot = SO101Follower(SO101FollowerConfig(port=F, id="bravo_follower", cameras={}, max_relative_target=5.0))
+    robot = SO101Follower(SO101FollowerConfig(port=F, id="bravo_follower", cameras={}, max_relative_target=5.0,
+                                              disable_torque_on_disconnect=False))  # la fuerza se quita a mano, solo en reposo:
+    # si no, un error o un Ctrl+C a medias (o el cierre de Python, que desconecta solo) lo soltaría y caería
     robot.connect(calibrate=False)
     obs = robot.get_observation()
     inicio = np.array([obs[f"{a}.pos"] for a in ARTIC]); pinza = obs["gripper.pos"]
@@ -106,22 +117,25 @@ if __name__ == "__main__":
     hecho = []  # puntos de la bajada ya alcanzados: al salir, se sube por ellos en vertical
     hmin, h0 = altura_min_tramo(inicio, destino), altura_min_tramo(inicio, inicio)
     # el reposo puede estar casi en la mesa: lo que no se permite es bajar por debajo de donde ya está (ni de H_MIN)
-    exigir(hmin >= min(H_MIN, h0) - 0.5, f"el tramo desde la postura actual baja a {hmin:.1f} cm de la mesa (sale de {h0:.1f}); súbelo antes con el maestro")
+    if hmin < min(H_MIN, h0) - 0.5:
+        robot.bus.disable_torque(); robot.disconnect()   # aún no se ha movido: se suelta donde estaba
+        exigir(False, f"el tramo desde la postura actual baja a {hmin:.1f} cm de la mesa (sale de {h0:.1f}); súbelo antes con el maestro")
     try:
-        input(f"Postura actual (°): {np.round(inicio, 1)}\nIrá a {VEL}°/s. Enter para mover (Ctrl+C para cancelar)... ")
-        mover(robot, inicio, destino, pinza)
-        if camino:
-            mover_pinza(robot, destino, pinza, PINZA_ABIERTA)  # abre la pinza arriba
-            hecho.append(destino)
-            for a, b in zip([destino] + camino[:-1], camino):
-                mover(robot, a, b, PINZA_ABIERTA, vel=VEL_BAJADA); hecho.append(b)
-            input("Abajo. Mira si el cubo queda entre los dedos. Enter para subir y volver... ")
-        else:
-            input("Ha llegado. Mira si la punta está encima del punto. Enter para volver a la postura de partida... ")
-    except KeyboardInterrupt:
-        print("\nParado. Enter para volver a la postura de partida...")
-        input()
-    try:  # la vuelta
+        try:
+            input(f"Postura actual (°): {np.round(inicio, 1)}\nIrá a {VEL}°/s. Enter para mover (Ctrl+C para cancelar)... ")
+            mover(robot, inicio, destino, pinza)
+            if camino:
+                mover_pinza(robot, destino, pinza, PINZA_ABIERTA)  # abre la pinza arriba
+                hecho.append(destino)
+                for a, b in zip([destino] + camino[:-1], camino):
+                    mover(robot, a, b, PINZA_ABIERTA, vel=VEL_BAJADA); hecho.append(b)
+                input("Abajo. Mira si el cubo queda entre los dedos. Enter para subir y volver... ")
+            else:
+                input("Ha llegado. Mira si la punta está encima del punto. Enter para volver a la postura de partida... ")
+        except KeyboardInterrupt:
+            print("\nParado. Enter para volver a la postura de partida...")
+            input()
+        # la vuelta
         obs = robot.get_observation()
         actual = np.array([obs[f"{a}.pos"] for a in ARTIC]); g_actual = obs["gripper.pos"]
         if hecho:  # si ha empezado a bajar (también tras Ctrl+C), primero sube en vertical por los puntos ya recorridos
@@ -129,7 +143,9 @@ if __name__ == "__main__":
                 mover(robot, actual, b, g_actual, vel=VEL_BAJADA); actual = b
         mover_pinza(robot, actual, g_actual, pinza)  # la deja como estaba, poco a poco
         mover(robot, actual, inicio, pinza)
-    except KeyboardInterrupt:  # otro Ctrl+C a mitad de la vuelta: quieto y CON fuerza (desconectar lo soltaría y caería)
-        sys.exit("\nParado a mitad de la vuelta: el brazo se queda quieto con fuerza. Para subirlo, vuelve a lanzar el script (no baja de donde está); si no, sujétalo y quita la alimentación.")
+    except (KeyboardInterrupt, Exception) as ex:  # Ctrl+C en la vuelta o en «Enter para volver», o error de comunicación
+        sys.exit(f"\nParado ({type(ex).__name__}): el brazo se queda quieto CON fuerza. Para moverlo, SUJÉTALO con la mano:"
+                 " al volver a conectar (este script u otro) se afloja un momento.")
+    robot.bus.disable_torque()   # solo aquí, ya en la postura de partida
     time.sleep(0.5)
     robot.disconnect()

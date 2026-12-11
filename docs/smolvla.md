@@ -12,9 +12,9 @@
 
 | | **SmolVLA** | pi0.5 | pi0 |
 |---|---|---|---|
-| Tamaño | 450 M | ~4.100 M | ~3.300 M |
+| Tamaño | 450 M | ~4.100 M (según LeRobot al entrenar) | ~3.500 M |
 | Afinar en una GPU de portátil | Sí | Solo congelando casi todo (la documentación usa 80 GB) | Igual que pi0.5 |
-| Ejecutar en la RTX 4060 (8 GB) | Sin problema | No cabe (solo los pesos en bf16 ocupan ~8 GB) | Muy justo |
+| Ejecutar en la RTX 4060 (8 GB) | Sin problema | No cabe (solo los pesos en bf16 ocupan ~7-8 GB de los 8) | Muy justo |
 | Preentrenado con brazos SO-100/101 | **Sí** | No específicamente | No |
 | Generalización | Buena | La mejor | Inferior a pi0.5 |
 
@@ -61,7 +61,7 @@ ACT predice el tramo de acciones de golpe. SmolVLA parte de **ruido aleatorio y 
 
 ```bash
 conda activate lerobot
-pip install 'lerobot[smolvla]==0.7.0'   # versión fija: la última publicada (ver nota)
+pip install 'lerobot[training,smolvla]==0.7.0'   # versión fija: la última publicada (ver nota); [training] trae datasets
 ```
 
 La guía oficial usa `pip install -e ".[smolvla]"`, pero eso es para quien instala LeRobot desde el código fuente clonado. La versión se fija para que una actualización no rompa datasets, calibraciones ni modelos ya entrenados; se actualiza a propósito, después de probar.
@@ -88,9 +88,10 @@ lerobot-train \
 
 ### Ejecución en el robot
 
-Como con ACT (`lerobot-rollout`), añadiendo:
-- `--task="..."`: **exactamente la misma frase** que en el dataset.
+Con `lerobot-rollout`, como ACT pero **sin** sus opciones de suavizado (`temporal_ensemble_coeff` no existe en SmolVLA: da error). Ver `scripts/probar_smolvla.sh`:
+- `--task="..."`: **exactamente la misma frase** que en el dataset (entre comillas dobles dentro del valor: LeRobot lo lee como YAML).
 - El mismo `--rename_map` que al entrenar.
+- `--inference.type=rtc --inference.rtc.execution_horizon=20`: sin pausas entre tramos.
 
 ## Lo que dice la guía sobre los datos
 

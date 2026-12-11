@@ -1,7 +1,8 @@
 #!/bin/bash
 # ===================== CONFIGURACIÓN (cambia aquí los valores) =====================
 # El modelo que funciona (act_bloque_rojo, carpeta final) se entrenó con PASOS=20000 LOTE=8 PROCESOS=16 APARTAR=0
-# GUARDAR_CADA=20000 (sale de su train_config.json). Los valores de abajo son de otro intento.
+# GUARDAR_CADA=20000 VALIDAR_CADA=0 (con APARTAR=0 hace falta) y sin --policy.use_amp (sale de su train_config.json).
+# Los valores de abajo son de otro intento. El entrenamiento.log de la raíz del repo de HF también es de otro intento.
 GRAFICA=h200        # h200 | a100-large | l40sx1 | l4x1 | a10g-large ...
 TOPE=75m            # tiempo máximo: al llegar se corta (y deja de cobrar)
 PASOS=50000         # steps de entrenamiento
@@ -14,7 +15,7 @@ APARTAR=0.1         # eval_split: fracción de episodios apartados para validar 
 AUMENTO=true        # variaciones de luz/color en las imágenes (true/false)
 PROCESOS=32         # num_workers: procesos que cargan los datos
 DATASET=Panchesco4/so101_bloque_rojo
-REPO_MODELO=Panchesco4/act_bloque_rojo
+REPO_MODELO=Panchesco4/act_bloque_rojo_intento   # otro repo: no pisar el modelo que funciona (act_bloque_rojo)
 # ===================================================================================
 # Uso: bash ~/entrenar_en_hf.sh        Ver: hf jobs ps | hf jobs logs -f <ID> | hf jobs cancel <ID>
 source ~/miniforge3/etc/profile.d/conda.sh && conda activate lerobot
