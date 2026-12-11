@@ -75,6 +75,7 @@ flowchart TD
 - Para coger, el modelo 3D falla con los dedos (la «punta» es el dedo fijo y la apertura real no coincide): en la zona azul se usa una postura de agarre grabada a mano con el maestro, más un ajuste de 5 mm.
 
 ### A4 · Coger y dejar 🔄
+- **Aparcada (11-dic):** hace la misma tarea que la ruta B. Se retoma solo si el modelo entrenado falla con cubos fuera de las posiciones de las demostraciones; si no, queda como comparación (C).
 - 11-dic: en la zona azul baja, cierra, sube el cubo y lo vuelve a dejar ✅. Falta llevarlo a otro recuadro y que valga fuera de las posturas grabadas.
 - Secuencia: encima → bajar → cerrar → subir → recuadro → abrir → reposo, con movimiento suave.
 - **Hito:** 10 de 10 cubos cogidos en posiciones al azar por todo el recuadro.
