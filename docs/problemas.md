@@ -45,7 +45,7 @@ Formato: **síntoma** → causa → solución.
 ## Entrenamiento local
 
 ### La 4090 de portátil entrena lenta y la estimación salta entre 1 h 30 y 5 h
-- **Causa:** la gráfica estaba limitada a **40 W** (una 4090 de portátil está pensada para 80-175 W). Que la estimación salte indica pasos irregulares.
+- **Causa:** la gráfica bajaba a **~40 W** (una 4090 de portátil está pensada para 80-175 W). No era el límite configurado (115 W, ver abajo). Que la estimación salte indica pasos irregulares.
 - **Qué revisar:** cargador original enchufado, modo de energía en Rendimiento (`powerprofilesctl set performance`), servicio `nvidia-powerd` activo (Dynamic Boost) y modo silencioso del fabricante. Ver el límite con `nvidia-smi -q -d POWER`.
 - **11-dic:** el límite era 115 W (máx. 130 W) y, entrenando el dataset de colores (lote 32), la gráfica va al 100 % y a 114 W: **1,68 pasos/s**, unas 5 h para 30.000 pasos. De vez en cuando baja de golpe a ~40 W (causa por confirmar: carga de datos o temperatura).
 

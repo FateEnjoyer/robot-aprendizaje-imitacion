@@ -12,13 +12,13 @@
 
 | | **SmolVLA** | pi0.5 | pi0 |
 |---|---|---|---|
-| Tamaño | 450 M | ~3.000 M | ~3.000 M |
+| Tamaño | 450 M | ~4.100 M | ~3.300 M |
 | Afinar en una GPU de portátil | Sí | Solo congelando casi todo (la documentación usa 80 GB) | Igual que pi0.5 |
 | Ejecutar en la RTX 4060 (8 GB) | Sin problema | Muy justo | Muy justo |
 | Preentrenado con brazos SO-100/101 | **Sí** | No específicamente | No |
 | Generalización | Buena | La mejor | Inferior a pi0.5 |
 
-Para coger cubos y distinguir unos pocos colores, SmolVLA basta, y se entrena y prueba con el material disponible. **pi0.5 queda como siguiente paso** si SmolVLA se queda corto (por ejemplo, si con buenos datos confunde colores) o para órdenes más complejas, y como comparación con el mismo dataset.
+Para coger cubos y distinguir unos pocos colores, SmolVLA basta, y se entrena y prueba con el material disponible. **pi0.5 queda como siguiente paso** si SmolVLA se queda corto (por ejemplo, si con buenos datos confunde colores) o para órdenes más complejas, y como comparación con el mismo dataset. *11-dic: se entrena ya en paralelo en el GX10, que sí tiene memoria para afinarlo entero (ver [problemas.md](problemas.md#pi05-en-el-gx10-arm-gb10)).*
 
 ## Cómo funciona SmolVLA
 
@@ -100,7 +100,7 @@ Como con ACT (`lerobot-rollout`), añadiendo:
 Para la fase de colores esto significa:
 1. Todos los cubos en la mesa en cada episodio; la orden dice cuál coger.
 2. Posiciones mezcladas, para que no aprenda «izquierda» en vez de «azul».
-3. Episodios repartidos por igual entre colores (unos 10 por combinación de color y posición) y grabados intercalados.
+3. Episodios repartidos por igual entre colores. *Al final se grabó por tandas de un color (25 cada una) con posiciones sorteadas en cada episodio, en vez de posiciones fijas intercaladas.*
 4. Órdenes en inglés: el modelo de lenguaje lo entiende mejor.
 
 ## Experimento 1: SmolVLA con el dataset del cubo rojo

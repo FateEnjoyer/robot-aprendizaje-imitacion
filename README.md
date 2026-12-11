@@ -2,8 +2,8 @@
 
 Brazo robótico **SO-101** que aprende una tarea copiando demostraciones humanas: se teleopera con un segundo brazo (maestro), se graban los episodios con dos cámaras, se entrena una red neuronal (**ACT**) y el robot repite la tarea solo.
 
-**Tarea actual:** coger el bloque rojo y dejarlo en el recuadro de borde rojo.
-**Estado (10-dic-2026):** el modelo completa la tarea de forma autónoma y con movimiento fluido.
+**Primera tarea (hecha):** coger el bloque rojo y dejarlo en el recuadro de borde rojo. ACT la completa de forma autónoma y con movimiento fluido (10-dic-2026).
+**Fase actual (11-dic-2026):** 4 cubos de colores en la mesa y el robot coge el que pide la orden de texto: dataset de 100 episodios grabado, SmolVLA y pi0.5 entrenando.
 
 ![El SO-101 coge el bloque rojo y lo deja en el recuadro, solo](docs/media/demo_cubo_rojo.gif)
 
@@ -17,12 +17,13 @@ Brazo robótico **SO-101** que aprende una tarea copiando demostraciones humanas
 | Cámaras | 2 × USB2.0_CAM1 (Sonix): **pinza** (en la muñeca) y **arriba** (vista cenital), 640×480 MJPG a 30 fps |
 | Ordenador | Portátil Acer Nitro, RTX 4060 Laptop 8 GB, Ubuntu 24.04 |
 | Software | LeRobot 0.7.0 (entorno conda `lerobot`, Python 3.12) |
-| Entrenamiento | Hugging Face Jobs (GPU en la nube) |
+| Entrenamiento | Hugging Face Jobs (ACT), portátil con RTX 4090 (SmolVLA), ASUS Ascent GX10 (pi0.5) |
 
 ## Datos y modelo
 
 - Dataset: [`Panchesco4/so101_bloque_rojo`](https://huggingface.co/datasets/Panchesco4/so101_bloque_rojo) (40 episodios de 20 s, 30 fps)
 - Modelo: [`Panchesco4/act_bloque_rojo`](https://huggingface.co/Panchesco4/act_bloque_rojo) (ACT, 20 000 pasos, lote 8)
+- Dataset de colores: `so101_colores` (local, 100 episodios, 25 por color; no publicado)
 
 ## Uso rápido
 
@@ -32,6 +33,8 @@ bash scripts/practicar.sh             # teleoperar viendo las cámaras, sin grab
 bash scripts/grabar_bloque.sh 40      # grabar episodios (continúa si ya hay)
 bash scripts/entrenamiento/entrenar_en_hf.sh   # entrenar en la nube (config arriba del script)
 bash scripts/probar_modelo.sh final 0 # ejecutar el modelo (0 = sin límite de tiempo; Ctrl+C para parar)
+bash scripts/grabar_colores.sh red 25 # grabar colores con la guía de colocación
+bash scripts/probar_smolvla.sh <modelo> 0 blue  # probar SmolVLA con una orden y apuntar el resultado
 bash scripts/robot_app/app.sh         # app web: cámaras en vivo + botones (http://127.0.0.1:8765)
 ```
 
@@ -47,4 +50,4 @@ Las cámaras se identifican por **puerto USB del portátil** (pinza = puerto 2, 
 
 ## Próximos pasos
 
-Ver la [hoja de ruta](docs/hoja_de_ruta.md). En curso: SmolVLA con el dataset del cubo rojo (B2). Después, detección de cubos con OpenCV (A1) y dataset de colores (B3).
+Ver la [hoja de ruta](docs/hoja_de_ruta.md). En curso: SmolVLA y pi0.5 con el dataset de colores (B4) y cinemática inversa (A3).

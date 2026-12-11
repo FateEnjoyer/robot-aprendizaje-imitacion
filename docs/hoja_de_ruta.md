@@ -13,9 +13,9 @@ Cada etapa tiene un **hito**: una prueba concreta que dice que está terminada.
 flowchart TD
     E0["✅ Etapa 0 · Montaje<br/>2 SO-101, cámaras, calibración"]
     B1["✅ B1 · ACT: un cubo, una tarea<br/>coge el bloque rojo"]
-    B2["🔄 B2 · SmolVLA con el dataset rojo<br/>experimento de 3 pruebas"]
-    B3["⬜ B3 · Dataset de colores<br/>todos los cubos, órdenes en inglés"]
-    B4["⬜ B4 · SmolVLA de colores<br/>obedece la orden"]
+    B2["✅ B2 · SmolVLA con el dataset rojo<br/>experimento de 3 pruebas"]
+    B3["✅ B3 · Dataset de colores<br/>todos los cubos, órdenes en inglés"]
+    B4["🔄 B4 · SmolVLA de colores<br/>obedece la orden"]
     A1["✅ A1 · Detectar cubos<br/>color y posición en la imagen"]
     A2["✅ A2 · Calibrar cámara y mesa<br/>píxel → cm"]
     A3["🔄 A3 · Cinemática inversa<br/>la pinza toca un punto X,Y"]
@@ -42,19 +42,19 @@ flowchart TD
 - **Hito:** coge el bloque y lo deja en el recuadro de forma autónoma. *Cumplido el 10-dic (vídeo en el README).*
 - **Medición:** bien en el centro del recuadro; falla en los extremos, por falta de demostraciones ahí.
 
-### B2 · SmolVLA con el dataset rojo 🔄
+### B2 · SmolVLA con el dataset rojo ✅
 - Afinar SmolVLA con las mismas 40 demostraciones ([smolvla.md](smolvla.md)).
 - **Hito:** las 3 pruebas del experimento: (1) solo rojo; (2) solo azul con la orden «azul»; (3) rojo y azul con la orden «azul».
-- Estado: entrenando (10-dic).
+- *Cumplido el 11-dic:* (1) y (2) bien; (3) se queda entre los dos cubos. Confirma que hace falta el dataset de colores ([smolvla.md](smolvla.md)).
 
-### B3 · Dataset de colores ⬜
+### B3 · Dataset de colores ✅
 - Plan acordado: **4 cubos (rojo, azul, verde y amarillo) en la mesa en cada episodio**, **25 episodios por color** (unos 100), cada cubo a su recuadro y posiciones cambiadas en cada episodio (extremos incluidos). Se graba por tandas, una por color, en un mismo dataset, y se entrena todo junto. Si falla en un color o una zona, se graban más solo de eso.
 - Órdenes **en inglés** (el modelo se preentrenó en inglés): «Pick up the <color> cube and place it in the <color> square» (red, blue, green, yellow).
-- **Hito:** unos 100 episodios grabados y revisados.
+- **Hito:** unos 100 episodios grabados y revisados. *Cumplido el 11-dic: 100 episodios, revisados uno a uno.*
 
-### B4 · SmolVLA de colores ⬜
+### B4 · SmolVLA de colores 🔄
 - **Hito:** con la misma mesa y órdenes distintas, coge el cubo pedido (medido sobre 10 pruebas por color).
-- Si se queda corto, probar pi0.5.
+- 11-dic: SmolVLA entrenando en la RTX 4090 y **pi0.5 en paralelo** en el GX10, con el mismo dataset, para compararlos.
 
 ## Ruta A: clásica
 
@@ -65,11 +65,11 @@ flowchart TD
 ### A2 · Calibrar cámara y mesa ✅
 - Llevar la pinza a 4-6 puntos del tapete, marcarlos en la imagen y calcular la homografía (`cv2.findHomography`).
 - **Hito:** se pincha en la imagen y se obtiene la posición real en la mesa, en coordenadas del robot, con unos pocos mm de error.
-- *10-dic:* hecha la parte píxel → cm del tapete (`calibracion/tapete.json`, zonas de depósito incluidas). Falta tapete → robot (con la A3).
+- *10-dic:* píxel → cm del tapete (`calibracion/tapete.json`, zonas de depósito incluidas) y tapete → robot con 8 puntos (`calibracion/robot_tapete.json`, 2,7 mm de error medio).
 - Ojo: la homografía vale para el **plano de la mesa**. La cara de arriba de un cubo está unos cm más alta y la cámara la ve desplazada (paralaje); hay que corregirlo con la altura del cubo.
 
 ### A3 · Cinemática inversa 🔄
-- URDF del SO-101 + `RobotKinematics` de LeRobot (complemento `placo`). Ajustar el cero del URDF a nuestra calibración.
+- URDF del SO-101 con el desfase del codo de la calibración. El IK de LeRobot (`placo`) exige la orientación completa y no sirve aquí; solver propio por mínimos cuadrados (`scripts/cinematica/ir_a_punto.py`).
 - **Hito:** se le da un punto X, Y y la punta de la pinza lo toca.
 
 ### A4 · Coger y dejar ⬜

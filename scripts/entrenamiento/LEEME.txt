@@ -1,4 +1,4 @@
-ENTRENAR EN EL EQUIPO CON LA 4090 (Ubuntu)
+ENTRENAR ACT (entrenar.sh) EN EL EQUIPO CON LA 4090 (Ubuntu). SmolVLA de colores: entrenar_smolvla_colores.sh
 1. Instalar (igual que en el portátil):
      # Miniforge si no lo tiene: https://github.com/conda-forge/miniforge
      conda create -y -n lerobot python=3.12
