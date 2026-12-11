@@ -13,7 +13,10 @@ COLORES = {
     "morado":   [((112, 40, 80), (140, 255, 255))],  # medido: H ~121, poco saturado arriba
 }
 DIBUJO = {"rojo": (0, 0, 255), "amarillo": (0, 220, 255), "verde": (0, 200, 0), "azul": (255, 160, 0), "morado": (200, 0, 140)}
-AREA_MIN = 400  # px: descarta manchas pequeñas (rayas de colores del tapete)
+AREA_MIN = 400   # px: descarta manchas pequeñas (rayas de colores del tapete)
+AREA_MAX = 4000  # px: un cubo de 2,5 cm ocupa ~1500-2500 px; más grande es otra cosa (el brazo naranja sale «rojo»)
+ALARGADO_MAX = 1.8  # lado largo / lado corto: un cubo visto desde arriba es casi cuadrado
+MACIZO_MIN = 0.8    # área del contorno / área de su envolvente convexa: el brazo tiene huecos y recortes
 
 def detectar(img):
     hsv = cv2.cvtColor(cv2.GaussianBlur(img, (5, 5), 0), cv2.COLOR_BGR2HSV)
@@ -22,9 +25,12 @@ def detectar(img):
         mask = sum(cv2.inRange(hsv, np.array(a), np.array(b)) for a, b in rangos).clip(0, 255).astype(np.uint8)
         mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
         for c in cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
-            if cv2.contourArea(c) < AREA_MIN:
+            area = cv2.contourArea(c)
+            if not AREA_MIN <= area <= AREA_MAX:
                 continue
             (cx, cy), (w, h), ang = cv2.minAreaRect(c)
+            if max(w, h) / max(min(w, h), 1) > ALARGADO_MAX or area / max(cv2.contourArea(cv2.convexHull(c)), 1) < MACIZO_MIN:
+                continue
             cubos.append({"color": nombre, "centro": (int(cx), int(cy)), "angulo": round(ang % 90, 1),
                           "area": int(cv2.contourArea(c)), "caja": cv2.boxPoints(((cx, cy), (w, h), ang)).astype(int)})
     return cubos
