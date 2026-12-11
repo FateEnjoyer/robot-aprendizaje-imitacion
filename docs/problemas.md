@@ -67,6 +67,12 @@ Formato: **síntoma** → causa → solución.
 - **Velocidad:** fine-tune completo, bf16, lote 32: **20,5 s/paso** con la gráfica al 96 % y 48 GB de memoria. No hay cuello de botella: es lo que da el chip. 30.000 pasos serían ~170 h.
 - **Cuántos pasos:** casos publicados de pi0.5 con SO-101 rinden mejor hacia 1.600-2.500 muestras por episodio y empeoran (memorizan) por encima de ~4.000. Para 100 episodios y lote 32: **5.000-8.000 pasos**. Lo mismo puede aplicar a SmolVLA a 30.000 pasos (9.600 muestras por episodio): probar también sus copias intermedias.
 
+## Cinemática (A3)
+
+### Al bajar a coger, un dedo queda encima del cubo
+- **Causa:** la pinza del SO-101 tiene un dedo **fijo** y uno **móvil**, y el punto de referencia del URDF (`gripper_frame_link`) está en el dedo fijo. Apuntar ese punto al centro del cubo pone el dedo fijo encima y el móvil se abre hacia un lado.
+- **Solución:** desplazar el objetivo para que el cubo quede en el hueco: el dedo fijo va a 2,2 cm del centro del cubo (0,3 hasta su cara interior + 1,25 de medio cubo + 0,65 de holgura), en sentido contrario a donde se abre el móvil (eje x de `gripper_link`, medido con las mallas del URDF). Holgura comprobada con las mallas: dedo fijo 0,5-0,9 cm, móvil más de 2,8 cm.
+
 ## Hardware y sistema
 
 ### El maestro responde `{}` (sin motores)

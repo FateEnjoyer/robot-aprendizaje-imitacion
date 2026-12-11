@@ -73,7 +73,7 @@ def rechaza(*args):   # --simular: comprobar que se niega
 
 assert rechaza("azul", "--bajar=1.0"), "baja de 1,5 cm sin negarse"
 assert rechaza("azul", "3"), "aproximación por debajo de 5 cm sin negarse"
-assert rechaza("0", "10.5", "8", "--bajar=1.5"), "esquina lejana con la pinza muy inclinada sin negarse"
+assert rechaza("-8", "10.5", "8", "--bajar=1.5"), "esquina lejana con la pinza muy inclinada sin negarse"
 assert rechaza("azul", "--simulr"), "opción mal escrita sin negarse"
 assert not rechaza("azul", "--bajar=1.5"), "la zona azul debería poder simularse"
 

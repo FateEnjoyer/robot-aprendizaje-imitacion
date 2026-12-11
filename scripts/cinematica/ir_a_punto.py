@@ -18,6 +18,9 @@ VEL = 15        # grados/s de la articulación que más se mueve
 VEL_BAJADA = 6  # grados/s al bajar hacia la mesa
 PINZA_ABIERTA = 30  # como al coger en el dataset de colores (abre ~30)
 H_MIN = 1.5     # cm sobre la mesa: no baja de aquí
+DEDO_FIJO_A_CUBO = 2.2  # cm: la «punta» (gripper_frame_link) es el dedo FIJO; el móvil se abre hacia el eje x de gripper_link.
+# Para que el cubo quede entre los dedos, el centro del dedo fijo va a 0,3 (hasta su cara interior) + 1,25 (medio cubo)
+# + 0,65 (holgura: la calibración yerra hasta 0,74) cm del centro del cubo, en sentido contrario a donde abre el móvil (medido con las mallas del URDF).
 INCLINACION_MAX = 35  # ° abajo: más inclinada, los dedos rozan antes que la punta calculada
 ERROR_MAX = 0.3  # cm: si el cálculo no llega a menos de esto, no se mueve
 
@@ -57,6 +60,12 @@ def resolver(p, roll=0.0, w=0.2, q0=None):
             return mejor   # sigue la misma solución
     return mejor
 
+def hacia_dedo_movil(q):
+    """Dirección horizontal (en cm del tapete, unitaria) hacia la que se abre el dedo móvil, en la postura q."""
+    kin.forward_kinematics(q); ex = kin.robot.get_T_world_frame("gripper_link")[:3, 0]
+    c, s = math.cos(g), math.sin(g)
+    d = np.array([c * ex[0] + s * ex[1], -(-s * ex[0] + c * ex[1])]); return d / np.linalg.norm(d)
+
 def exigir(cond, motivo):  # no assert: python -O se los salta
     if not cond:
         sys.exit("NO ME MUEVO: " + motivo)
@@ -87,6 +96,12 @@ if __name__ == "__main__":
         (x, y), h = zonas[args[0]], float(args[1]) if len(args) > 1 else 8.0
     else:
         x, y, h = float(args[0]), float(args[1]), float(args[2]) if len(args) > 2 else 8.0
+    if bajar is not None:   # coger: el cubo entre los dedos, no bajo el dedo fijo
+        cubo = np.array([x, y])
+        for _ in range(3):   # la dirección cambia un poco con la postura: se repite hasta que se asienta
+            qb, _, _ = resolver(tapete_a_robot(x, y, bajar))
+            x, y = cubo - DEDO_FIJO_A_CUBO * hacia_dedo_movil(qb)
+        print(f"Cubo en ({cubo[0]:.1f}, {cubo[1]:.1f}) cm: el dedo fijo va a ({x:.2f}, {y:.2f}) para dejarlo entre los dedos")
     p = tapete_a_robot(x, y, h)
     q, e, inc = resolver(p)
     motor = q - OFF
