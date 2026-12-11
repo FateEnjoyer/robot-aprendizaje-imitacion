@@ -58,6 +58,15 @@ Formato: **síntoma** → causa → solución.
 - **Extras de pip:** `lerobot[dataset,training]`.
 - **Trackio:** pide cuenta PRO (error 402), así que se quitan las opciones `--trackio.*`.
 
+## pi0.5 en el GX10 (ARM, GB10)
+
+- **Tokenizer con licencia:** pi0.5 usa el de PaliGemma (`google/paligemma-3b-pt-224`), que pide aceptar la licencia de Google y una cuenta. Se descarga una vez en otro equipo y se copian sus 4 archivos. `--policy.text_tokenizer_name` **no basta**: el preprocesador guardado en `pi05_base` trae el nombre de Google y manda él. Solución: copia local de `pi05_base` (pesos enlazados) con ese nombre cambiado en los `.json`.
+- **LeRobot 0.7 separa extras:** con solo `lerobot[pi]` falla al importar `datasets`. Hace falta `lerobot[pi,training]`.
+- **PyTorch para el GB10:** ruedas cu130 para aarch64 (`--index-url https://download.pytorch.org/whl/cu130`), instaladas antes que LeRobot.
+- **El aumento de nitidez falla en el procesador ARM** (`Xbyak … label is too far` en `conv2d`). Solución: hacer el aumento en la gráfica (`--dataset.image_transforms.backend=gpu --dataset.image_transforms.gpu_compile=false`).
+- **Velocidad:** fine-tune completo, bf16, lote 32: **20,5 s/paso** con la gráfica al 96 % y 48 GB de memoria. No hay cuello de botella: es lo que da el chip. 30.000 pasos serían ~170 h.
+- **Cuántos pasos:** casos publicados de pi0.5 con SO-101 rinden mejor hacia 1.600-2.500 muestras por episodio y empeoran (memorizan) por encima de ~4.000. Para 100 episodios y lote 32: **5.000-8.000 pasos**. Lo mismo puede aplicar a SmolVLA a 30.000 pasos (9.600 muestras por episodio): probar también sus copias intermedias.
+
 ## Hardware y sistema
 
 ### El maestro responde `{}` (sin motores)

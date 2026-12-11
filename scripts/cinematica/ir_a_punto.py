@@ -1,0 +1,117 @@
+"""A3 · Cinemática inversa: lleva la punta de la pinza a un punto del tapete, a una altura sobre la mesa.
+Calcula los ángulos (posición primero; la pinza, lo más vertical que permita el brazo), va DESPACIO en línea recta
+en ángulos de motor, espera y vuelve a la postura de partida. Ctrl+C durante el movimiento: se para donde está.
+Uso: python ir_a_punto.py azul [altura_cm=8] [--simular] [--bajar=1.5]   (zonas: amarillo rojo verde azul cruz)
+     python ir_a_punto.py 8 5.25 [altura_cm=8] [--simular] [--bajar=1.5]  (x y del tapete en cm, como en tapete.json)
+--bajar=H: una vez arriba, abre la pinza y baja en vertical hasta H cm sobre la mesa; espera, sube y vuelve.
+"""
+import json, math, os, sys, time
+import numpy as np
+from lerobot.model.kinematics import RobotKinematics
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+URDF = os.path.expanduser("~/so101_urdf_src/repo/Simulation/SO101/so101_new_calib.urdf")
+F = "/dev/serial/by-id/usb-1a86_USB_Single_Serial_5B3E090058-if00"
+ARTIC = ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll"]
+LIM = np.array([[-110, 110], [-100, 100], [-96.8, 96.8], [-95, 95]])  # grados del URDF (pan, lift, elbow, wrist_flex)
+VEL = 15        # grados/s de la articulación que más se mueve
+VEL_BAJADA = 6  # grados/s al bajar hacia la mesa
+PINZA_ABIERTA = 30  # como al coger en el dataset de colores (abre ~30)
+H_MIN = 1.5     # cm sobre la mesa: no baja de aquí
+ERROR_MAX = 0.3  # cm: si el cálculo no llega a menos de esto, no se mueve
+
+tap = json.load(open(os.path.join(RAIZ, "calibracion", "tapete.json")))
+cal = json.load(open(os.path.join(RAIZ, "calibracion", "robot_tapete.json")))
+OFF = np.array([cal["desfase_grados"][a] for a in ARTIC]); T = cal["tapete_a_robot"]; g = math.radians(T["giro_grados"])
+kin = RobotKinematics(URDF, target_frame_name="gripper_frame_link", joint_names=ARTIC)
+
+def tapete_a_robot(x, y, h):
+    c, s = math.cos(g), math.sin(g)
+    return np.array([c * x + s * y + T["tx_cm"], s * x - c * y + T["ty_cm"], T["z_mesa_cm"] + h])  # R(g) @ [x, -y]
+
+def inclinacion(Fm):
+    return math.degrees(math.acos(max(-1, min(1, -Fm[2, 2]))))
+
+def resolver(p, roll=0.0, w=0.2):
+    """Ángulos del modelo (grados) para llevar la punta a p (cm, ejes del robot). Devuelve (q, error_cm, inclinación°).
+    El IK de LeRobot exige la orientación completa y la muñeca topa en 95°: aquí, mínimos cuadrados con la posición
+    como prioridad y la inclinación como penalización suave."""
+    def res(q):
+        Fm = kin.forward_kinematics(q); return np.r_[Fm[:3, 3] * 100 - p, w * inclinacion(Fm) / 10]
+    mejor = None
+    for s in ([50, -50, 90], [30, -30, 60], [60, -70, 95], [0, 0, 45]):
+        q = np.r_[-math.degrees(math.atan2(p[1], p[0])), s, roll]  # signo: pan + gira hacia Y negativa
+        for _ in range(60):
+            r = res(q); J = np.zeros((4, 4))
+            for j in range(4):
+                d = np.zeros(5); d[j] = 0.1; J[:, j] = (res(q + d) - r) / 0.1
+            q[:4] = np.clip(q[:4] + np.linalg.solve(J.T @ J + 0.01 * np.eye(4), -J.T @ r), LIM[:, 0], LIM[:, 1])
+        Fm = kin.forward_kinematics(q); e = np.linalg.norm(Fm[:3, 3] * 100 - p)
+        if mejor is None or (e, inclinacion(Fm)) < (mejor[1], mejor[2]):
+            mejor = (q.copy(), e, inclinacion(Fm))
+    return mejor
+
+def mover(robot, desde, hasta, pinza, vel=VEL):
+    pasos = max(int(np.abs(hasta - desde).max() / vel * 50), 1)
+    for k in range(1, pasos + 1):
+        q = desde + (hasta - desde) * k / pasos
+        robot.send_action({**{f"{a}.pos": float(v) for a, v in zip(ARTIC, q)}, "gripper.pos": pinza})
+        time.sleep(1 / 50)
+
+def mover_pinza(robot, q, desde, hasta):
+    for k in range(1, 51):  # 1 s, en pasos pequeños (max_relative_target recorta los saltos)
+        robot.send_action({**{f"{a}.pos": float(v) for a, v in zip(ARTIC, q)}, "gripper.pos": desde + (hasta - desde) * k / 50})
+        time.sleep(1 / 50)
+
+if __name__ == "__main__":
+    bajar = next((float(a.split("=")[1]) for a in sys.argv if a.startswith("--bajar=")), None)
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]; simular = "--simular" in sys.argv
+    zonas = {k: v["centro_cm"] for k, v in tap["zonas"].items()} | {"cruz": [8.0, 5.25]}
+    if args and args[0] in zonas:
+        (x, y), h = zonas[args[0]], float(args[1]) if len(args) > 1 else 8.0
+    else:
+        x, y, h = float(args[0]), float(args[1]), float(args[2]) if len(args) > 2 else 8.0
+    p = tapete_a_robot(x, y, h)
+    q, e, inc = resolver(p)
+    motor = q - OFF
+    print(f"Tapete ({x}, {y}) cm, {h} cm sobre la mesa -> robot ({p[0]:.1f}, {p[1]:.1f}, {p[2]:.1f}) cm, a {math.hypot(p[0], p[1]):.1f} cm de la base")
+    print(f"Error del cálculo {e * 10:.1f} mm, pinza inclinada {inc:.0f}°. Motores (°): " + " ".join(f"{a}={v:.1f}" for a, v in zip(ARTIC[:4], motor)))
+    assert e < ERROR_MAX, "No llega a ese punto: no me muevo."
+    assert h >= 5, "La aproximación va por encima de 5 cm; para bajar, usa --bajar=H."
+    camino = []  # bajada en vertical cada 0,5 cm, comprobando que no salta de postura entre puntos
+    if bajar is not None:
+        assert bajar >= H_MIN, f"No bajo de {H_MIN} cm sobre la mesa."
+        prev = q
+        for hh in np.arange(h - 0.5, bajar - 1e-6, -0.5).tolist() + [bajar]:
+            qq, ee, ii = resolver(tapete_a_robot(x, y, hh))
+            assert ee < ERROR_MAX and np.abs(qq[:4] - prev[:4]).max() < 10, f"Bajada no segura a {hh:.1f} cm (error {ee*10:.1f} mm)"
+            camino.append(qq - OFF); prev = qq
+        print(f"Bajada hasta {bajar} cm: {len(camino)} puntos, pinza inclinada {ii:.0f}° abajo. Motores abajo (°): {np.round(camino[-1][:4], 1)}")
+    if simular:
+        sys.exit()
+    from lerobot.robots.so_follower import SO101Follower, SO101FollowerConfig
+    robot = SO101Follower(SO101FollowerConfig(port=F, id="bravo_follower", cameras={}, max_relative_target=5.0))
+    robot.connect(calibrate=False)
+    obs = robot.get_observation()
+    inicio = np.array([obs[f"{a}.pos"] for a in ARTIC]); pinza = obs["gripper.pos"]
+    destino = np.r_[motor[:4], inicio[4]]  # wrist_roll se queda como está
+    try:
+        input(f"Postura actual (°): {np.round(inicio, 1)}\nIrá a {VEL}°/s. Enter para mover (Ctrl+C para cancelar)... ")
+        mover(robot, inicio, destino, pinza)
+        if camino:
+            mover_pinza(robot, destino, pinza, PINZA_ABIERTA)  # abre la pinza arriba
+            for a, b in zip([destino] + [np.r_[c[:4], inicio[4]] for c in camino[:-1]], [np.r_[c[:4], inicio[4]] for c in camino]):
+                mover(robot, a, b, PINZA_ABIERTA, vel=VEL_BAJADA)
+            input("Abajo. Mira si el cubo queda entre los dedos. Enter para subir y volver... ")
+            for a, b in zip([np.r_[c[:4], inicio[4]] for c in camino[::-1]], [np.r_[c[:4], inicio[4]] for c in camino[-2::-1]] + [destino]):
+                mover(robot, a, b, PINZA_ABIERTA, vel=VEL_BAJADA)
+            mover_pinza(robot, destino, PINZA_ABIERTA, pinza)  # la deja como estaba
+        else:
+            input("Ha llegado. Mira si la punta está encima del punto. Enter para volver a la postura de partida... ")
+    except KeyboardInterrupt:
+        print("\nParado. Enter para volver a la postura de partida...")
+        input()
+    obs = robot.get_observation()
+    mover(robot, np.array([obs[f"{a}.pos"] for a in ARTIC]), inicio, pinza)
+    time.sleep(0.5)
+    robot.disconnect()
