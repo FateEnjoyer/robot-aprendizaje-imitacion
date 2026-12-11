@@ -92,4 +92,4 @@ flowchart TD
 - **Aplicación nueva, aparte de `robot_app`** (que se queda solo para grabar). **Órdenes por texto libre** (no botones): escribes, por ejemplo, «grab the blue one» y el robot coge ese cubo y lo lleva a su recuadro. Más adelante, voz.
 - Es lo que distingue al VLA de ACT: entiende frases distintas a las del entrenamiento, no solo una lista fija de órdenes.
 - El modelo se queda cargado y recibe órdenes nuevas sin reiniciar (bucle propio, no `lerobot-rollout`).
-- Cuándo: en cuanto una de las dos rutas sepa coger por color (B4 o A4).
+- Cuándo: en cuanto una de las dos rutas sepa coger por color (B4 o A5).

@@ -2,7 +2,7 @@
 # Entrena SmolVLA con el dataset de colores (100 episodios: rojo, azul, verde, amarillo) en el portátil de la 4090.
 # Uso:  bash entrenar_smolvla_colores.sh [IP_del_Acer]
 # El dataset se baja por la wifi desde el Acer (allí: cd ~/datasets && python3 -m http.server). No usa Hugging Face.
-set -e
+set -eo pipefail   # sin pipefail, un fallo de lerobot-train antes de «| tee» no para el script
 IP=${1:-192.168.1.60}
 DS=~/datasets/so101_colores
 

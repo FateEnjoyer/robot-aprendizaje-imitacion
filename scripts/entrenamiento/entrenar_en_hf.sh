@@ -27,6 +27,7 @@ pip install -q 'lerobot[dataset,training]==0.7.0'
 nvidia-smi --query-gpu=name,memory.total --format=csv
 OUT=/work/outputs/train/act; mkdir -p /work && cd /work
 subir() { [ -d \$OUT/checkpoints ] && hf upload $REPO_MODELO \$OUT/checkpoints checkpoints --quiet || true; hf upload $REPO_MODELO /work/entrenamiento.log entrenamiento.log --quiet || true; }
+trap subir EXIT   # sube lo que haya aunque el entrenamiento falle
 ( while true; do sleep 600; subir; done ) &
 lerobot-train --dataset.repo_id=$DATASET \
  --dataset.image_transforms.enable=$AUMENTO --dataset.image_transforms.backend=gpu --dataset.image_transforms.gpu_compile=false \
@@ -37,5 +38,5 @@ lerobot-train --dataset.repo_id=$DATASET \
  --batch_size=$LOTE --steps=$PASOS --save_freq=$GUARDAR_CADA --log_freq=100 \
  --num_workers=$PROCESOS --persistent_workers=true --prefetch_factor=4 \
  --output_dir=\$OUT --job_name=act 2>&1 | tee /work/entrenamiento.log
-subir; echo SUBIDA_FINAL_OK"
+echo ENTRENAMIENTO_OK"
 hf jobs run --detach --flavor "$GRAFICA" --timeout "$TOPE" --secrets HF_TOKEN python:3.12 -- bash -c "$SCRIPT"

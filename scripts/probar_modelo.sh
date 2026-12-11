@@ -1,7 +1,7 @@
 #!/bin/bash
 # Prueba un modelo entrenado en el robot (autónomo, sin grabar). Ctrl+C para parar.
-# Uso: bash ~/probar_modelo.sh [paso] [segundos]     ej: bash ~/probar_modelo.sh 005000 30
-PASO=${1:-005000}; SEG=${2:-30}
+# Uso: bash ~/probar_modelo.sh [paso] [segundos]     ej: bash ~/probar_modelo.sh final 30
+PASO=${1:-final}; SEG=${2:-30}
 source ~/robots_comun.sh
 M=~/modelos/act_bloque_rojo/$PASO
 if [ ! -f "$M/pretrained_model/model.safetensors" ]; then

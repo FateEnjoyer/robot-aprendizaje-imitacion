@@ -2,6 +2,7 @@
 Teleoperación normal (mueves el MAESTRO, el seguidor lo copia) y en pantalla sale la posición
 X, Y, Z de la punta del seguidor calculada con el URDF. No se graba nada. Ctrl+C para salir.
 Uso: python ver_punta.py
+Ojo: sin el desfase del codo de calibracion/robot_tapete.json (es anterior); para posiciones calibradas, demo_calibracion.py.
 """
 import os, sys, time
 import numpy as np

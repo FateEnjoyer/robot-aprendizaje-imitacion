@@ -87,7 +87,7 @@ kin = RobotKinematics(URDF, target_frame_name="gripper_frame_link", joint_names=
 robot = SO101Follower(SO101FollowerConfig(port=F, id="bravo_follower", cameras={}))
 lider = SO101Leader(SO101LeaderConfig(port=L, id="bravo_leader"))
 robot.connect(calibrate=False); lider.connect(calibrate=False)
-threading.Thread(target=captura, daemon=True).start()
+hilo = threading.Thread(target=captura, daemon=True); hilo.start()
 srv = ThreadingHTTPServer(("127.0.0.1", 8767), Hd); threading.Thread(target=srv.serve_forever, daemon=True).start()
 signal.signal(signal.SIGTERM, lambda *a: (_ for _ in ()).throw(KeyboardInterrupt))
 print("Abre http://127.0.0.1:8767 y mueve el MAESTRO. Ctrl+C para salir.")
@@ -102,5 +102,5 @@ try:
 except KeyboardInterrupt:
     pass
 finally:
-    parar.set(); time.sleep(0.5); srv.shutdown(); robot.disconnect(); lider.disconnect()
+    parar.set(); hilo.join(3); srv.shutdown()   # esperar a que devuelva la cámara a automático; robot.disconnect(); lider.disconnect()
     print("Cerrado (cámara de arriba devuelta a exposición automática).")

@@ -107,6 +107,7 @@ def start(mode):
     if running():
         return "Ya hay algo en marcha"
     c = load_conf()
+    job["proc"] = None   # si no, el watchdog ve el trabajo anterior terminado y reabre las cámaras antes del Popen
     preview.stop()
     for f in glob.glob(f"{SHM}/*"):
         os.remove(f)

@@ -3,7 +3,7 @@
 # Uso (en el GX10):  wget -qO- 192.168.1.60:8000/g|bash
 # Desde el Acer (allí: cd ~/compartir_gx10 && python3 -m http.server) baja el dataset y el tokenizer de PaliGemma
 # (con licencia de Google: se descarga en el Acer con la cuenta propia y aquí solo se copian sus archivos, sin token).
-set -e
+set -eo pipefail   # sin pipefail, un fallo de lerobot-train antes de «| tee» no para el script
 IP=${1:-192.168.1.60}
 ENV=~/lerobot-pi05      # entorno aparte: no toca nada de lo que ya tenga el equipo
 D=~/pi05_colores

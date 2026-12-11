@@ -82,7 +82,7 @@ if __name__ == "__main__":
     if bajar is not None:
         assert bajar >= H_MIN, f"No bajo de {H_MIN} cm sobre la mesa."
         prev = q
-        for hh in np.arange(h - 0.5, bajar - 1e-6, -0.5).tolist() + [bajar]:
+        for hh in np.arange(h - 0.5, bajar + 0.25, -0.5).tolist() + [bajar]:
             qq, ee, ii = resolver(tapete_a_robot(x, y, hh))
             assert ee < ERROR_MAX and np.abs(qq[:4] - prev[:4]).max() < 10, f"Bajada no segura a {hh:.1f} cm (error {ee*10:.1f} mm)"
             camino.append(qq - OFF); prev = qq
@@ -94,24 +94,28 @@ if __name__ == "__main__":
     robot.connect(calibrate=False)
     obs = robot.get_observation()
     inicio = np.array([obs[f"{a}.pos"] for a in ARTIC]); pinza = obs["gripper.pos"]
-    destino = np.r_[motor[:4], inicio[4]]  # wrist_roll se queda como está
+    destino = motor  # wrist_roll a 0, como en el cálculo: con la muñeca girada la punta se desplaza (25° ≈ 3 mm)
+    hecho = []  # puntos de la bajada ya alcanzados: al salir, se sube por ellos en vertical
     try:
         input(f"Postura actual (°): {np.round(inicio, 1)}\nIrá a {VEL}°/s. Enter para mover (Ctrl+C para cancelar)... ")
         mover(robot, inicio, destino, pinza)
         if camino:
             mover_pinza(robot, destino, pinza, PINZA_ABIERTA)  # abre la pinza arriba
-            for a, b in zip([destino] + [np.r_[c[:4], inicio[4]] for c in camino[:-1]], [np.r_[c[:4], inicio[4]] for c in camino]):
-                mover(robot, a, b, PINZA_ABIERTA, vel=VEL_BAJADA)
+            hecho.append(destino)
+            for a, b in zip([destino] + camino[:-1], camino):
+                mover(robot, a, b, PINZA_ABIERTA, vel=VEL_BAJADA); hecho.append(b)
             input("Abajo. Mira si el cubo queda entre los dedos. Enter para subir y volver... ")
-            for a, b in zip([np.r_[c[:4], inicio[4]] for c in camino[::-1]], [np.r_[c[:4], inicio[4]] for c in camino[-2::-1]] + [destino]):
-                mover(robot, a, b, PINZA_ABIERTA, vel=VEL_BAJADA)
-            mover_pinza(robot, destino, PINZA_ABIERTA, pinza)  # la deja como estaba
         else:
             input("Ha llegado. Mira si la punta está encima del punto. Enter para volver a la postura de partida... ")
     except KeyboardInterrupt:
         print("\nParado. Enter para volver a la postura de partida...")
         input()
     obs = robot.get_observation()
-    mover(robot, np.array([obs[f"{a}.pos"] for a in ARTIC]), inicio, pinza)
+    actual = np.array([obs[f"{a}.pos"] for a in ARTIC]); g_actual = obs["gripper.pos"]
+    if hecho:  # si ha empezado a bajar (también tras Ctrl+C), primero sube en vertical por los puntos ya recorridos
+        for b in hecho[::-1]:
+            mover(robot, actual, b, g_actual, vel=VEL_BAJADA); actual = b
+    mover_pinza(robot, actual, g_actual, pinza)  # la deja como estaba, poco a poco
+    mover(robot, actual, inicio, pinza)
     time.sleep(0.5)
     robot.disconnect()

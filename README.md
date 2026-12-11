@@ -38,7 +38,7 @@ bash scripts/probar_smolvla.sh <modelo> 0 blue  # probar SmolVLA con una orden y
 bash scripts/robot_app/app.sh         # app web: cámaras en vivo + botones (http://127.0.0.1:8765)
 ```
 
-`scripts/robots_comun.sh` reúne los puertos de los brazos, las cámaras y la tarea; lo cargan todos los demás.
+`scripts/robots_comun.sh` reúne los puertos de los brazos, las cámaras y la tarea; lo cargan todos los demás. Los scripts lo buscan en `~` (igual que `grabar_avisos.py` y `exposicion_pinza.py`): copiar esos tres a la carpeta personal antes de usarlos.
 Las cámaras se identifican por **puerto USB del portátil** (pinza = puerto 2, arriba = puerto 4), no por `/dev/videoN`.
 
 ## Documentación

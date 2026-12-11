@@ -1,7 +1,7 @@
 #!/bin/bash
 # Entrena ACT con el dataset del bloque rojo (40 ep x 20 s, 30 fps, 2 camaras). LeRobot 0.7.0 + GPU CUDA (RTX 4090).
 # Uso: conda activate lerobot && bash entrenar.sh
-set -e
+set -eo pipefail   # sin pipefail, un fallo de lerobot-train antes de «| tee» no para el script
 cd "$(dirname "$0")"
 [ -d so101_bloque_rojo ] || tar -xf so101_bloque_rojo.tar
 lerobot-train \
