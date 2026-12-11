@@ -84,7 +84,7 @@ for zona in ("azul", "rojo"):
     total = len(q0) - 1
     assert total > 100 and not parado, f"{zona}: el recorrido normal no se hace ({total} órdenes)"
     planes = [{}] + [{"orden": int(total * f)} for f in (0.1, 0.3, 0.45, 0.6, 0.8, 0.95)] + \
-             [{"input": 1}, {"input": 2}, {"orden": int(total * 0.45), "input": 2}] + [{"orden": int(total * f), "error": True} for f in (0.3, 0.45, 0.8)]
+             [{"input": 1}, {"input": 2}, {"input": 3}, {"orden": int(total * 0.45), "input": 2}] + [{"orden": int(total * f), "error": True} for f in (0.3, 0.45, 0.8)]
     for plan in planes:
         q, parado, suelto = ejecutar(zona, plan)
         caso = f"{zona} {plan or 'normal'}"
@@ -95,7 +95,7 @@ for zona in ("azul", "rojo"):
             suelo = altura(np.array(AGARRES[zona])) if zona in AGARRES else 1.5   # zona con postura grabada: baja hasta ella
             assert alt.min() >= suelo - 0.15, f"{caso}: baja a {alt.min():.2f} cm"
             if zona in AGARRES and not plan:
-                assert np.allclose(q[np.argmin(alt)][:5], AGARRES[zona], atol=0.05), f"{caso}: no llega a la postura grabada"
+                assert np.allclose(q[np.argmin(alt)][:5], AGARRES[zona], atol=2), f"{caso}: no llega a la postura grabada (± el ajuste de mm)"
             c = plan.get("orden")
             if c and not plan.get("error") and alt[c - 1] < 7.5 and c < len(q):   # cortado en la bajada (Ctrl+C)
                 sube = q[c:][np.argmax(alt[c:] >= 7.5)] if (alt[c:] >= 7.5).any() else None

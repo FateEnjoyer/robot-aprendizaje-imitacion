@@ -3,7 +3,7 @@ Calcula los ángulos (posición primero; la pinza, lo más vertical que permita 
 en ángulos de motor, espera y vuelve a la postura de partida. Ctrl+C durante el movimiento: se para donde está.
 Uso: python ir_a_punto.py azul [altura_cm=8] [--simular] [--bajar=1.5]   (zonas: amarillo rojo verde azul cruz)
      python ir_a_punto.py 8 5.25 [altura_cm=8] [--simular] [--bajar=1.5]  (x y del tapete en cm, como en tapete.json)
---bajar=H: una vez arriba, abre la pinza y baja en vertical hasta H cm sobre la mesa; espera, sube y vuelve.
+--bajar=H: una vez arriba, abre la pinza y baja en vertical hasta H cm sobre la mesa; cierra, lo sube, espera, lo deja y vuelve.
 """
 import json, math, os, sys, time
 import numpy as np
@@ -21,6 +21,9 @@ H_MIN = 1.5     # cm sobre la mesa: no baja de aquí
 AGARRES = {"azul": [-24.1, 53.5, -49.0, 88.1, -23.6]}  # motores (°) con la pinza CERRADA sobre el cubo, puesta a mano
 # con el maestro (11-dic, ver_punta.py). Con --bajar en una zona de esta lista se baja a esta postura exacta, sin cálculo:
 # el modelo 3D se equivocó dos veces con la posición de los dedos.
+AJUSTE_AGARRE = {"azul": (0.5, 0.0)}  # cm del tapete sobre la postura grabada (11-dic: al reproducirla quedó ~5 mm
+# hacia el amarillo, -x; el brazo cede distinto movido por el programa que llevado con el maestro)
+PINZA_CERRADA = 0  # cierra hasta que el cubo la para: LeRobot limita la pinza al 50 % de fuerza
 INCLINACION_MAX = 35  # ° abajo: más inclinada, los dedos rozan antes que la punta calculada
 ERROR_MAX = 0.3  # cm: si el cálculo no llega a menos de esto, no se mueve
 
@@ -103,6 +106,12 @@ if __name__ == "__main__":
         c, s_ = math.cos(g), math.sin(g); dx, dy = pa[0] - T["tx_cm"], pa[1] - T["ty_cm"]
         x, y = round(c * dx + s_ * dy, 2), round(s_ * dx - c * dy, 2)   # inversa de tapete_a_robot
         bajar = round(pa[2] - T["z_mesa_cm"], 2)
+        dx_, dy_ = AJUSTE_AGARRE.get(args[0], (0, 0))
+        if dx_ or dy_:   # misma postura, desplazada un poco: se recalcula partiendo de la grabada
+            x, y = round(x + dx_, 2), round(y + dy_, 2)
+            qa, ea, _ = resolver(tapete_a_robot(x, y, bajar), agarre[4], q0=agarre)
+            exigir(ea < ERROR_MAX and np.abs(qa - agarre).max() < 5, "el ajuste aleja demasiado de la postura grabada")
+            agarre = qa
         print(f"Zona {args[0]}: postura de agarre grabada (motores {AGARRES[args[0]]}), punta en ({x}, {y}) del tapete")
     p = tapete_a_robot(x, y, h)
     roll = agarre[4] if agarre is not None else 0.0
@@ -153,7 +162,14 @@ if __name__ == "__main__":
                 hecho.append(destino)
                 for a, b in zip([destino] + camino[:-1], camino):
                     mover(robot, a, b, PINZA_ABIERTA, vel=VEL_BAJADA); hecho.append(b)
-                input("Abajo. Mira si el cubo queda entre los dedos. Enter para subir y volver... ")
+                input("Abajo. Enter para CERRAR la pinza y levantar el cubo (Ctrl+C: sube sin cerrar y vuelve)... ")
+                mover_pinza(robot, camino[-1], PINZA_ABIERTA, PINZA_CERRADA)
+                while len(hecho) > 1:   # sube en vertical por los mismos puntos, quitándolos: si se corta, la vuelta sigue desde ahí
+                    mover(robot, hecho[-1], hecho[-2], PINZA_CERRADA, vel=VEL_BAJADA); hecho.pop()
+                input("Arriba con el cubo. Enter para dejarlo donde estaba... ")
+                for a, b in zip([destino] + camino[:-1], camino):
+                    mover(robot, a, b, PINZA_CERRADA, vel=VEL_BAJADA); hecho.append(b)
+                mover_pinza(robot, camino[-1], PINZA_CERRADA, PINZA_ABIERTA)
             else:
                 input("Ha llegado. Mira si la punta está encima del punto. Enter para volver a la postura de partida... ")
         except KeyboardInterrupt:
