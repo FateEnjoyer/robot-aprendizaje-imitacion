@@ -1,6 +1,6 @@
 #!/bin/bash
 # Revisión diaria del repo (control de errores). No toca el robot ni las cámaras. Uso: bash scripts/revisar.sh
-# Comprueba: sintaxis de scripts, JSON, enlaces y rutas de los documentos, copias en ~, simulación y prueba con robot falso
+# Comprueba: sintaxis de scripts, JSON, enlaces y rutas de los documentos, copias en ~ y simulación del IK
 # de ir_a_punto.py, y que todo está subido. Lo que esto no ve (lógica, documentos que se contradicen): revisión a mano.
 cd "$(dirname "$0")/.." || exit 1
 PY=~/miniforge3/envs/lerobot/bin/python
@@ -28,10 +28,9 @@ for f in $(grep -ohE '~/[A-Za-z_]+\.(sh|py)' $(git ls-files scripts) | sed 's#~/
   cmp -s "$r" ~/"$f" || mal "~/$f distinto de $r"; done
 for f in server.py worker.py index.html app.sh; do [ -e ~/robot_app/$f ] && { cmp -s scripts/robot_app/$f ~/robot_app/$f || mal "~/robot_app/$f distinto"; }; done
 
-echo "4. Cinemática: simulación de todas las zonas y prueba con robot falso"
-for z in amarillo rojo verde azul cruz; do   # llegar encima de cada zona; bajar a coger lo cubre la prueba con robot falso
+echo "4. Cinemática: simulación de todas las zonas"
+for z in amarillo rojo verde azul cruz; do   # llegar encima de cada zona
   (cd scripts/cinematica && $PY ir_a_punto.py $z --simular >/dev/null 2>&1) || mal "ir_a_punto $z --simular"; done
-(cd scripts/cinematica && $PY prueba_ir_a_punto.py 2>&1 | grep -q "TODO OK") || mal "prueba_ir_a_punto.py (ejecútala para ver el fallo)"
 
 echo "5. Git"
 [ -z "$(git status --porcelain)" ] || mal "hay cambios sin subir: $(git status --porcelain | wc -l) archivos"

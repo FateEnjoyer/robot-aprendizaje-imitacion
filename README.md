@@ -35,7 +35,7 @@ bash scripts/entrenamiento/entrenar_en_hf.sh   # entrenar en la nube (config arr
 bash scripts/probar_modelo.sh final 0 # ejecutar el modelo (0 = sin límite de tiempo; Ctrl+C para parar)
 bash scripts/grabar_colores.sh red 25 # grabar colores con la guía de colocación
 bash scripts/probar_smolvla.sh <modelo> 0 blue  # probar SmolVLA con una orden y apuntar el resultado
-bash scripts/revisar.sh               # revisión diaria: sintaxis, enlaces, copias en ~, prueba del IK con robot falso, git
+bash scripts/revisar.sh               # revisión diaria: sintaxis, enlaces, copias en ~, simulación del IK, git
 bash scripts/robot_app/app.sh         # app web: cámaras en vivo + botones (http://127.0.0.1:8765)
 ```
 
