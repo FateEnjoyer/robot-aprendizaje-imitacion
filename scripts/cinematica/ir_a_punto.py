@@ -18,10 +18,9 @@ VEL = 15        # grados/s de la articulación que más se mueve
 VEL_BAJADA = 6  # grados/s al bajar hacia la mesa
 PINZA_ABIERTA = 30  # como al coger en el dataset de colores (abre ~30)
 H_MIN = 1.5     # cm sobre la mesa: no baja de aquí
-CUBO_DESDE_DEDO_FIJO = (0.70, 1.82)  # cm: dónde queda el centro del cubo respecto a la «punta» (gripper_frame_link, que es
-# el dedo FIJO) cuando la pinza lo coge bien, en ejes de la pinza: (eje x de gripper_link, su perpendicular), en el tapete.
-# MEDIDO en el robot (11-dic): cubo centrado en la zona azul, pinza cerrada sobre él a mano con el maestro.
-# (El modelo 3D daba otra dirección y en la prueba real el cubo quedó fuera de los dedos.)
+AGARRES = {"azul": [-24.1, 53.5, -49.0, 88.1, -23.6]}  # motores (°) con la pinza CERRADA sobre el cubo, puesta a mano
+# con el maestro (11-dic, ver_punta.py). Con --bajar en una zona de esta lista se baja a esta postura exacta, sin cálculo:
+# el modelo 3D se equivocó dos veces con la posición de los dedos.
 INCLINACION_MAX = 35  # ° abajo: más inclinada, los dedos rozan antes que la punta calculada
 ERROR_MAX = 0.3  # cm: si el cálculo no llega a menos de esto, no se mueve
 
@@ -98,15 +97,16 @@ if __name__ == "__main__":
         (x, y), h = zonas[args[0]], float(args[1]) if len(args) > 1 else 8.0
     else:
         x, y, h = float(args[0]), float(args[1]), float(args[2]) if len(args) > 2 else 8.0
-    if bajar is not None:   # coger: el cubo entre los dedos, no bajo el dedo fijo
-        cubo = np.array([x, y])
-        for _ in range(3):   # la dirección cambia un poco con la postura: se repite hasta que se asienta
-            qb, _, _ = resolver(tapete_a_robot(x, y, bajar))
-            ux, uy = ejes_pinza(qb)
-            x, y = cubo - CUBO_DESDE_DEDO_FIJO[0] * ux - CUBO_DESDE_DEDO_FIJO[1] * uy
-        print(f"Cubo en ({cubo[0]:.1f}, {cubo[1]:.1f}) cm: el dedo fijo va a ({x:.2f}, {y:.2f}) para dejarlo entre los dedos")
+    agarre = np.array(AGARRES[args[0]]) + OFF if bajar is not None and args[0] in AGARRES else None
+    if agarre is not None:   # arriba y la bajada, en vertical sobre la punta de la postura grabada y con su giro de muñeca
+        pa = kin.forward_kinematics(agarre)[:3, 3] * 100
+        c, s_ = math.cos(g), math.sin(g); dx, dy = pa[0] - T["tx_cm"], pa[1] - T["ty_cm"]
+        x, y = round(c * dx + s_ * dy, 2), round(s_ * dx - c * dy, 2)   # inversa de tapete_a_robot
+        bajar = round(pa[2] - T["z_mesa_cm"], 2)
+        print(f"Zona {args[0]}: postura de agarre grabada (motores {AGARRES[args[0]]}), punta en ({x}, {y}) del tapete")
     p = tapete_a_robot(x, y, h)
-    q, e, inc = resolver(p)
+    roll = agarre[4] if agarre is not None else 0.0
+    q, e, inc = resolver(p, roll)
     motor = q - OFF
     print(f"Tapete ({x}, {y}) cm, {h} cm sobre la mesa -> robot ({p[0]:.1f}, {p[1]:.1f}, {p[2]:.1f}) cm, a {math.hypot(p[0], p[1]):.1f} cm de la base")
     print(f"Error del cálculo {e * 10:.1f} mm, pinza inclinada {inc:.0f}°. Motores (°): " + " ".join(f"{a}={v:.1f}" for a, v in zip(ARTIC[:4], motor)))
@@ -114,12 +114,18 @@ if __name__ == "__main__":
     exigir(h >= 5, "La aproximación va por encima de 5 cm; para bajar, usa --bajar=H.")
     camino = []  # bajada en vertical cada 0,5 cm, comprobando que no salta de postura entre puntos
     if bajar is not None:
-        exigir(bajar >= H_MIN, f"No bajo de {H_MIN} cm sobre la mesa.")
+        exigir(agarre is not None or bajar >= H_MIN, f"No bajo de {H_MIN} cm sobre la mesa.")
         prev = q
         for hh in np.arange(h - 0.5, bajar + 0.25, -0.5).tolist() + [bajar]:
-            qq, ee, ii = resolver(tapete_a_robot(x, y, hh), q0=prev)
+            qq, ee, ii = resolver(tapete_a_robot(x, y, hh), roll, q0=prev)
             exigir(ee < ERROR_MAX and np.abs(qq[:4] - prev[:4]).max() < 10, f"Bajada no segura a {hh:.1f} cm (error {ee*10:.1f} mm)")
             camino.append(qq - OFF); prev = qq
+        if agarre is not None:   # el último punto, exactamente la postura grabada
+            # misma punta, otra inclinación: el último tramo es un paso suave en ángulos; se comprueba que la punta no baja
+            exigir(np.abs(agarre - prev).max() < 10, f"la bajada no acaba cerca de la postura grabada ({np.round(agarre - prev, 1)}°)")
+            zs = [kin.forward_kinematics(prev + t * (agarre - prev))[2, 3] * 100 - T["z_mesa_cm"] for t in np.linspace(0, 1, 11)]
+            exigir(min(zs) > bajar - 0.3, f"el último tramo hasta la postura grabada baja la punta a {min(zs):.1f} cm")
+            camino[-1] = agarre - OFF
         exigir(ii <= INCLINACION_MAX, f"abajo la pinza va inclinada {ii:.0f}° (máx. {INCLINACION_MAX}°): zona demasiado lejos")
         print(f"Bajada hasta {bajar} cm: {len(camino)} puntos, pinza inclinada {ii:.0f}° abajo. Motores abajo (°): {np.round(camino[-1][:4], 1)}")
     if simular:
@@ -131,7 +137,7 @@ if __name__ == "__main__":
     robot.connect(calibrate=False)
     obs = robot.get_observation()
     inicio = np.array([obs[f"{a}.pos"] for a in ARTIC]); pinza = obs["gripper.pos"]
-    destino = motor  # wrist_roll a 0, como en el cálculo: con la muñeca girada la punta se desplaza (25° ≈ 3 mm)
+    destino = motor  # wrist_roll el del cálculo (0, o el de la postura de agarre grabada)
     hecho = []  # puntos de la bajada ya alcanzados: al salir, se sube por ellos en vertical
     hmin, h0 = altura_min_tramo(inicio, destino), altura_min_tramo(inicio, inicio)
     # el reposo puede estar casi en la mesa: lo que no se permite es bajar por debajo de donde ya está (ni de H_MIN)

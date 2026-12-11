@@ -18,6 +18,7 @@ OFF = np.array([cal["desfase_grados"][a] for a in ART])
 kin = RobotKinematics(os.path.expanduser("~/so101_urdf_src/repo/Simulation/SO101/so101_new_calib.urdf"),
                       target_frame_name="gripper_frame_link", joint_names=ART)
 altura = lambda q: kin.forward_kinematics(np.array(q[:5]) + OFF)[2, 3] * 100 - cal["tapete_a_robot"]["z_mesa_cm"]
+AGARRES = runpy.run_path(os.path.join(AQUI, "ir_a_punto.py"))["AGARRES"]   # las posturas grabadas del propio script
 
 class Corte(Exception): pass
 
@@ -71,7 +72,7 @@ def rechaza(*args):   # --simular: comprobar que se niega
         return bool(e.code)   # sys.exit("motivo") = negarse; sys.exit() = simulación correcta
     return False
 
-assert rechaza("azul", "--bajar=1.0"), "baja de 1,5 cm sin negarse"
+assert rechaza("verde", "--bajar=1.0"), "baja de 1,5 cm sin negarse"
 assert rechaza("azul", "3"), "aproximación por debajo de 5 cm sin negarse"
 assert rechaza("-8", "10.5", "8", "--bajar=1.5"), "esquina lejana con la pinza muy inclinada sin negarse"
 assert rechaza("azul", "--simulr"), "opción mal escrita sin negarse"
@@ -91,7 +92,10 @@ for zona in ("azul", "rojo"):
         if len(q) > 1:
             assert np.abs(np.diff(q, axis=0)).max() < 1.0, f"{caso}: salto de más de 1° entre órdenes"
             alt = np.array([altura(x) for x in q])
-            assert alt.min() >= 1.5 - 0.15, f"{caso}: baja a {alt.min():.2f} cm"
+            suelo = altura(np.array(AGARRES[zona])) if zona in AGARRES else 1.5   # zona con postura grabada: baja hasta ella
+            assert alt.min() >= suelo - 0.15, f"{caso}: baja a {alt.min():.2f} cm"
+            if zona in AGARRES and not plan:
+                assert np.allclose(q[np.argmin(alt)][:5], AGARRES[zona], atol=0.05), f"{caso}: no llega a la postura grabada"
             c = plan.get("orden")
             if c and not plan.get("error") and alt[c - 1] < 7.5 and c < len(q):   # cortado en la bajada (Ctrl+C)
                 sube = q[c:][np.argmax(alt[c:] >= 7.5)] if (alt[c:] >= 7.5).any() else None
