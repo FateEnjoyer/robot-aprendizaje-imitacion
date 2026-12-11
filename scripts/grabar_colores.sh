@@ -11,6 +11,6 @@ RESUME=false; [ -d "$ROOT/meta" ] && RESUME=true && echo "Continuando dataset ex
 (until curl -s -o /dev/null -m 1 http://127.0.0.1:8767/; do sleep 1; done; brave-browser --app=http://127.0.0.1:8767/ --window-size=680,540 >/dev/null 2>&1) &
 GUIA_CUBOS=1 python ~/grabar_avisos.py --robot.type=so101_follower --robot.port=$F --robot.id=bravo_follower --robot.cameras="$CAMS" \
   --teleop.type=so101_leader --teleop.port=$L --teleop.id=bravo_leader \
-  --dataset.repo_id=local/so101_colores --dataset.root=$ROOT --dataset.single_task="Pick up the $C cube and place it in the $C square" \
+  --dataset.repo_id=local/so101_colores --dataset.root=$ROOT --dataset.single_task="\"Pick up the $C cube and place it in the $C square\"" \
   --dataset.num_episodes=$N --dataset.episode_time_s=${EP_S:-20} --dataset.reset_time_s=${RESET_S:-600} --dataset.fps=30 \
   --dataset.push_to_hub=false --display_data=true --play_sounds=false --resume=$RESUME 2>&1 | tee -a ~/grabar_colores.log

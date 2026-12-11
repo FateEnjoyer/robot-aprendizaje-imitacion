@@ -13,4 +13,4 @@ echo "Coloca el bloque en el recuadro central. El robot se movera SOLO durante $
 read -p "Pulsa Enter para empezar (Ctrl+C para parar en cualquier momento)..."
 lerobot-rollout --strategy.type=base --policy.path="$M/pretrained_model" --policy.device=cuda \
   --robot.type=so101_follower --robot.port=$F --robot.id=bravo_follower --robot.cameras="$CAMS" \
-  --task="$TAREA" --duration=$SEG --fps=30 --interpolation_multiplier=2 --policy.n_action_steps=1 --policy.temporal_ensemble_coeff=0.005 2>&1 | tee -a ~/probar_modelo.log
+  --task="\"$TAREA\"" --duration=$SEG --fps=30 --interpolation_multiplier=2 --policy.n_action_steps=1 --policy.temporal_ensemble_coeff=0.005 2>&1 | tee -a ~/probar_modelo.log

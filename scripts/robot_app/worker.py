@@ -55,7 +55,10 @@ if mode == "rec":
     def log_say(text, play_sounds=True, blocking=False):
         m = re.match(r"Recording episode (\d+)", text)
         if m:
-            save_state(phase="grabando", episode=int(m.group(1)) + 1, t=time.time())
+            if EVENTOS:  # un «Siguiente» pulsado mientras se guardaba el anterior no debe cortar este episodio a 0 fotogramas
+                EVENTOS[0]["exit_early"] = EVENTOS[0]["rerecord_episode"] = False
+            PRIMERO.append(int(m.group(1)))   # al continuar un dataset, el índice es global: contar desde el primero de esta sesión
+            save_state(phase="grabando", episode=int(m.group(1)) - PRIMERO[0] + 1, t=time.time())
         elif text.startswith("Reset"):
             save_state(phase="recolocar", done=state["done"] + 1, t=time.time())
         elif text.startswith("Re-record"):
@@ -64,13 +67,16 @@ if mode == "rec":
             save_state(phase="guardando", t=time.time())
         print(text, flush=True)
 
+    PRIMERO = []
+    EVENTOS = []   # el dict de eventos de LeRobot (el teclado también escribe en él)
     mod.log_say = log_say
     _orig_listener = mod.init_keyboard_listener
 
     def init_keyboard_listener():
         listener, events = _orig_listener()  # las flechas y Esc del teclado siguen funcionando
+        EVENTOS.append(events)
         cmd_path = f"{SHM}/cmd"
-        open(cmd_path, "w").close()
+        open(cmd_path, "a").close()   # sin vaciar: un «Parar» pulsado mientras conectaba sigue valiendo
 
         def watch():
             pos = 0

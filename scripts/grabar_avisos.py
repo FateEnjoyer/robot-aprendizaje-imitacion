@@ -11,6 +11,8 @@ def aviso(texto_voz, cartel, color):
 def log_say(text, play_sounds=True, blocking=False):
     m = re.match(r"Recording episode (\d+)", text)
     if m:
+        if EVENTOS:  # una flecha pulsada mientras se guardaba el anterior no debe cortar este episodio a 0 fotogramas
+            EVENTOS[0]["exit_early"] = EVENTOS[0]["rerecord_episode"] = False
         n = int(m.group(1)) + 1
         aviso(f"Grabando episodio {n}", f"● GRABANDO episodio {n} — mueve el robot", ROJO)
     elif text.startswith("Reset"):
@@ -37,7 +39,7 @@ if os.environ.get("GUIA_CUBOS"):   # dataset de colores: sortea y marca dónde v
             obs = obs_original(); guia.ver(obs["arriba"]); return obs
         def connect(*a, **k):
             conectar(*a, **k)   # antes del episodio 1 no hay reset: esperar aquí a que estén colocados
-            aviso("", "■ COLOCA los cubos como marca la guía (navegador) y pulsa ENTER", VERDE)
+            aviso("", "■ COLOCA los cubos como marca la guía y pulsa ENTER (no muevas el maestro: el seguidor saltaría a su postura)", VERDE)
             while not select.select([sys.stdin], [], [], 0)[0]:
                 get_observation(); time.sleep(1 / 30)
             sys.stdin.readline()
@@ -45,6 +47,11 @@ if os.environ.get("GUIA_CUBOS"):   # dataset de colores: sortea y marca dónde v
         return robot
     rec.make_robot_from_config = make_robot_from_config
 
+EVENTOS = []   # el dict de eventos de LeRobot (lo escribe el teclado)
+_escuchar = rec.init_keyboard_listener
+def init_keyboard_listener():
+    listener, events = _escuchar(); EVENTOS.append(events); return listener, events
+rec.init_keyboard_listener = init_keyboard_listener
 rec.log_say = log_say
 sys.argv[0] = "lerobot-record"
 rec.main()

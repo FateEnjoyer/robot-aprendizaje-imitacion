@@ -56,7 +56,8 @@ def restaurar_auto():
     c = cv2.VideoCapture(CAM, cv2.CAP_V4L2); c.set(cv2.CAP_PROP_AUTO_EXPOSURE, 3); c.read(); c.release()
     print("Cámara de arriba devuelta a exposición automática.")
 atexit.register(restaurar_auto)
-signal.signal(signal.SIGTERM, lambda *a: (_ for _ in ()).throw(KeyboardInterrupt))
+for s in (signal.SIGTERM, signal.SIGHUP):   # SIGHUP = cerrar la terminal: también hay que devolver la exposición
+    signal.signal(s, lambda *a: (_ for _ in ()).throw(KeyboardInterrupt))
 
 threading.Thread(target=captura, daemon=True).start()
 print("Visor en http://127.0.0.1:8766  (Ctrl+C para cerrar)")

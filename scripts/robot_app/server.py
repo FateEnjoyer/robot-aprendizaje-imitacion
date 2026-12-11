@@ -1,5 +1,5 @@
 """App de robots SO-101: http://127.0.0.1:8765  (cámaras en vivo, ajustes, grabar/practicar)."""
-import glob, json, os, signal, subprocess, sys, threading, time
+import glob, json, os, re, signal, subprocess, sys, threading, time
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 import cv2
 
@@ -10,7 +10,8 @@ DATASETS = os.path.expanduser("~/datasets")
 F = "/dev/serial/by-id/usb-1a86_USB_Single_Serial_5B3E090058-if00"
 L = "/dev/serial/by-id/usb-1a86_USB_Single_Serial_5B91031192-if00"
 # Cámaras por PUERTO USB del portátil (pinza=puerto 2, arriba=puerto 4); el número /dev/videoN cambia al reconectar
-CAMS = {"pinza": os.path.realpath("/dev/v4l/by-path/pci-0000:00:14.0-usb-0:2:1.0-video-index0"), "arriba": os.path.realpath("/dev/v4l/by-path/pci-0000:00:14.0-usb-0:4:1.0-video-index0")}
+def cams():  # se resuelve en cada uso: si se reconectan, /dev/videoN cambia
+    return {n: os.path.realpath(f"/dev/v4l/by-path/pci-0000:00:14.0-usb-0:{p}:1.0-video-index0") for n, p in (("pinza", 2), ("arriba", 4))}
 DEFAULTS = {"dataset": "so101_bloque_rojo", "tarea": "Coge el bloque rojo y dejalo en el recuadro rojo",
             "episodios": 40, "duracion": 20, "recolocar_max": 600, "fps": 30, "exposicion": 80}
 os.makedirs(SHM, exist_ok=True)
@@ -33,7 +34,7 @@ class Preview:
             if self.on:
                 return
             exp = load_conf()["exposicion"]
-            for name, idx in CAMS.items():
+            for name, idx in cams().items():
                 c = cv2.VideoCapture(idx, cv2.CAP_V4L2)
                 c.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
                 c.set(3, 640); c.set(4, 480); c.set(cv2.CAP_PROP_FPS, 30)
@@ -41,7 +42,7 @@ class Preview:
                     c.set(cv2.CAP_PROP_AUTO_EXPOSURE, 1); c.set(cv2.CAP_PROP_EXPOSURE, exp)
                 self.caps[name] = c
             self.on = True
-            for name in CAMS:
+            for name in self.caps:
                 threading.Thread(target=self.loop, args=(name,), daemon=True).start()
 
     def loop(self, name):
@@ -69,6 +70,7 @@ class Preview:
 
 preview = Preview()
 job = {"proc": None, "mode": None, "log": None}
+bloqueo = threading.Lock()   # un doble clic en Grabar no lanza dos trabajos
 
 
 def running():
@@ -104,13 +106,25 @@ def datasets():
 
 
 def start(mode):
-    if running():
-        return "Ya hay algo en marcha"
+    if not bloqueo.acquire(blocking=False):
+        return "Ya se está arrancando"
+    try:
+        if running():
+            return "Ya hay algo en marcha"
+        return _start(mode)
+    except Exception as e:  # que no se quede sin vista previa
+        preview.start(); return f"No se pudo arrancar: {e}"
+    finally:
+        bloqueo.release()
+
+
+def _start(mode):
     c = load_conf()
     job["proc"] = None   # si no, el watchdog ve el trabajo anterior terminado y reabre las cámaras antes del Popen
     preview.stop()
     for f in glob.glob(f"{SHM}/*"):
         os.remove(f)
+    CAMS = cams()
     subprocess.run([sys.executable, "-c",
                     f"import cv2;c=cv2.VideoCapture({CAMS['pinza']!r},cv2.CAP_V4L2);c.set(cv2.CAP_PROP_AUTO_EXPOSURE,1);"
                     f"c.set(cv2.CAP_PROP_EXPOSURE,{int(c['exposicion'])});c.read();c.release()"])
@@ -121,12 +135,13 @@ def start(mode):
     if mode == "rec":
         root = f"{DATASETS}/{c['dataset']}"
         args = common + [f"--dataset.repo_id=local/{c['dataset']}", f"--dataset.root={root}",
-                         f"--dataset.single_task={c['tarea']}", f"--dataset.num_episodes={int(c['episodios'])}",
+                         f"--dataset.single_task={json.dumps(c['tarea'], ensure_ascii=False)}", f"--dataset.num_episodes={int(c['episodios'])}",
                          f"--dataset.episode_time_s={c['duracion']}", f"--dataset.reset_time_s={c['recolocar_max']}",
                          f"--dataset.fps={int(c['fps'])}", "--dataset.push_to_hub=false", "--display_data=false",
                          "--play_sounds=false", f"--resume={'true' if os.path.isdir(root + '/meta') else 'false'}"]
     else:
         args = common + [f"--fps={int(c['fps'])}", "--display_data=false"]
+    os.makedirs(os.path.join(HERE, "logs"), exist_ok=True)
     log = os.path.join(HERE, "logs", time.strftime("%Y%m%d-%H%M%S") + f"-{mode}.log")
     job.update(mode=mode, log=log,
                proc=subprocess.Popen([sys.executable, os.path.join(HERE, "worker.py"), mode] + args,
@@ -168,9 +183,11 @@ class H(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=f"); self.end_headers()
             try:
-                while True:
+                visto = time.time()
+                while time.time() - visto < 5:  # sin fotogramas 5 s: se corta (el navegador reconecta solo)
                     jpg = frame(name)
                     if jpg:
+                        visto = time.time()
                         self.wfile.write(b"--f\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpg)).encode() + b"\r\n\r\n" + jpg + b"\r\n")
                     time.sleep(0.08)
             except (BrokenPipeError, ConnectionResetError):
@@ -186,11 +203,20 @@ class H(BaseHTTPRequestHandler):
         self.send(404, "{}")
 
     def do_POST(self):
+        if self.headers.get("Origin") not in (None, "http://127.0.0.1:8765"):  # otras webs no pueden mandar órdenes
+            return self.send(403, "{}")
         n = int(self.headers.get("Content-Length", 0))
         data = json.loads(self.rfile.read(n) or b"{}")
         if self.path == "/api/config":
+            if running() or bloqueo.locked():
+                return self.send(409, json.dumps({"error": "No se cambia la config con un trabajo en marcha"}))
             c = load_conf(); c.update({k: data[k] for k in DEFAULTS if k in data})
-            json.dump(c, open(CONF, "w"), indent=1, ensure_ascii=False)
+            if not re.fullmatch(r"[A-Za-z0-9_-]+", str(c["dataset"])) or not str(c["tarea"]).strip() or \
+               not all(isinstance(c[k], (int, float)) and c[k] > 0 for k in ("episodios", "duracion", "recolocar_max", "fps", "exposicion")):
+                return self.send(400, json.dumps({"error": "Config no válida (dataset solo letras, números, _ y -; números > 0)"}))
+            with open(CONF + ".tmp", "w") as f:
+                json.dump(c, f, indent=1, ensure_ascii=False)
+            os.replace(CONF + ".tmp", CONF)
             if not running():
                 preview.stop(); preview.start()
             return self.send(200, "{}")

@@ -81,14 +81,15 @@
 const $ = id => document.getElementById(id);
 const campos = ["dataset","tarea","episodios","duracion","fps","exposicion"];
 let conf = null, st = null;
-const post = (u, d) => fetch(u, {method:"POST", body: JSON.stringify(d||{})}).then(r => r.json());
+const post = (u, d) => fetch(u, {method:"POST", body: JSON.stringify(d||{})}).then(r => r.json())
+  .then(r => { if (r.error) alert(r.error); return r; }).catch(e => { alert("Sin respuesta del servidor: " + e); return {}; });
 
 campos.forEach(k => $(k).addEventListener("change", () => {
   const d = {}; campos.forEach(c => d[c] = ["dataset","tarea"].includes(c) ? $(c).value.trim() : Number($(c).value));
   post("/api/config", d);
 }));
-$("bRec").onclick = () => post("/api/start", {mode:"rec"}).then(r => r.error && alert(r.error));
-$("bPr").onclick = () => post("/api/start", {mode:"practice"}).then(r => r.error && alert(r.error));
+$("bRec").onclick = () => post("/api/start", {mode:"rec"});
+$("bPr").onclick = () => post("/api/start", {mode:"practice"});
 $("bNext").onclick = () => post("/api/cmd", {cmd:"next"});
 $("bRedo").onclick = () => post("/api/cmd", {cmd:"redo"});
 $("bStop").onclick = () => post("/api/cmd", {cmd:"stop"});
@@ -106,7 +107,8 @@ const FASES = {
 
 async function tick(){
   try { st = await (await fetch("/api/state")).json(); } catch(e) { return; }
-  if (!conf) { conf = st.conf; campos.forEach(k => $(k).value = conf[k]); }
+  if (!conf) campos.forEach(k => $(k).value = st.conf[k]);
+  conf = st.conf;   // siempre la última (la cuenta atrás usa la duración actual)
   const s = st.status || {}, run = st.running;
   let fase = run ? (s.phase || "conectando") : (st.exit ? "error" : "vista");
   if (!run && s.phase === "terminado") fase = "vista";

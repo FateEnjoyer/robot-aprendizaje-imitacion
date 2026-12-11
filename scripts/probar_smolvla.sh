@@ -7,7 +7,7 @@
 source ~/robots_comun.sh
 M=${1:-~/modelos/smolvla_bloque_rojo/020000}
 SEG=${2:-30}
-ORDEN=${3:-$TAREA}   # por defecto, la misma frase que en el dataset
+ORDEN=${3:-$TAREA}   # por defecto, la misma frase que en el dataset. Se pasa entre comillas: LeRobot lee el valor como YAML
 case "$ORDEN" in red|blue|green|yellow) ORDEN="Pick up the $ORDEN cube and place it in the $ORDEN square";; esac
 [ -f "$M/pretrained_model/model.safetensors" ] || { echo "No encuentro el modelo en $M/pretrained_model"; exit 1; }
 echo "Modelo: $M"; echo "Orden: $ORDEN"
@@ -17,7 +17,7 @@ trap : INT   # Ctrl+C para el robot, pero no este script: luego pregunta el resu
 lerobot-rollout --strategy.type=base --policy.path="$M/pretrained_model" --policy.device=cuda --inference.type=rtc --inference.rtc.execution_horizon=20 \
   --robot.type=so101_follower --robot.port=$F --robot.id=bravo_follower --robot.cameras="$CAMS" \
   --rename_map='{"observation.images.arriba": "observation.images.camera1", "observation.images.pinza": "observation.images.camera2"}' \
-  --task="$ORDEN" --duration=$SEG --fps=30 --interpolation_multiplier=2 2>&1 | tee -a ~/probar_smolvla.log
+  --task="\"$ORDEN\"" --duration=$SEG --fps=30 --interpolation_multiplier=2 2>&1 | tee -a ~/probar_smolvla.log
 trap - INT
 # Resultado, para comparar modelos: se apunta en ~/resultados_smolvla.csv
 read -p "¿Cogio algun cubo? (s/n) " A; read -p "¿Era el del color pedido y acabo en su recuadro? (s/n) " B
