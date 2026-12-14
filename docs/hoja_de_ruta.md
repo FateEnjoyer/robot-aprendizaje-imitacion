@@ -70,6 +70,7 @@ flowchart TD
 - Ojo: la homografía vale para el **plano de la mesa**. La cara de arriba de un cubo está unos cm más alta y la cámara la ve desplazada (paralaje); hay que corregirlo con la altura del cubo.
 
 ### A3 · Cinemática inversa ✅
+- Modelo 3D (URDF) fuera del repo: `git clone https://github.com/TheRobotStudio/SO-ARM100 ~/so101_urdf_src/repo` (se usa `Simulation/SO101/so101_new_calib.urdf`).
 - URDF del SO-101 con el desfase del codo de la calibración. El IK de LeRobot (`placo`) exige la orientación completa y no sirve aquí; solver propio por mínimos cuadrados (`scripts/cinematica/ir_a_punto.py`).
 - **Hito:** se le da un punto X, Y y la punta de la pinza lo toca.
 - Para coger, el modelo 3D falla con los dedos (la «punta» es el dedo fijo y la apertura real no coincide): en la zona azul se usa una postura de agarre grabada a mano con el maestro, más un ajuste de 5 mm.
