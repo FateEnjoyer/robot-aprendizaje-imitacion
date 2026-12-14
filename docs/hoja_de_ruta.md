@@ -23,7 +23,7 @@ flowchart TD
     A5["⬜ A5 · Órdenes por color"]
     C["⬜ C · Comparar A frente a B<br/>mismos cubos, mismas pruebas"]
     D["⬜ D · Combinar<br/>la visión localiza, la IA agarra"]
-    P["⬜ P · Panel de órdenes<br/>escribes la orden y la cumple"]
+    P["🔄 P · Panel de órdenes<br/>escribes la orden y la cumple"]
 
     E0 --> B1 --> B2 --> B3 --> B4 --> C
     E0 --> A1 --> A2 --> A3 --> A4 --> A5 --> C
@@ -92,8 +92,8 @@ flowchart TD
 ### D · Combinar ⬜
 - La visión clásica localiza el cubo y la IA hace el agarre fino. Línea de investigación actual.
 
-### P · Panel de órdenes ⬜
+### P · Panel de órdenes 🔄
 - **Aplicación nueva, aparte de `robot_app`** (que se queda solo para grabar). **Órdenes por texto libre** (no botones): escribes, por ejemplo, «grab the blue one» y el robot coge ese cubo y lo lleva a su recuadro. Más adelante, voz.
 - Es lo que distingue al VLA de ACT: entiende frases distintas a las del entrenamiento, no solo una lista fija de órdenes.
-- El modelo se queda cargado y recibe órdenes nuevas sin reiniciar (bucle propio, no `lerobot-rollout`).
+- 14-dic: primera versión (`scripts/panel_ordenes.py`): botones y texto; el modelo se queda cargado (`lerobot-rollout --interactive=true`). Del texto se saca el color y se envía la frase con la que entrenó. **Falta:** probarla en el robot y medir si pi0.5 entiende frases libres.
 - Cuándo: en cuanto una de las dos rutas sepa coger por color (B4 o A5).
