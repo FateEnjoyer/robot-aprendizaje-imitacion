@@ -66,4 +66,4 @@ Las cámaras se identifican por **puerto USB del portátil** (pinza = puerto 2, 
 
 ## Próximos pasos
 
-Ver la [hoja de ruta](docs/hoja_de_ruta.md). En curso: completar las pruebas de pi0.5 por color (B4) y probar el [repositorio portátil](https://github.com/FateEnjoyer/so101-pi05-cubos-por-color), con el modelo, las cámaras y el brazo en un solo ordenador.
+Ver la [hoja de ruta](docs/hoja_de_ruta.md). En curso: completar las pruebas de pi0.5 por color (B4) y probar la versión portátil (repositorio aparte, privado por ahora), con el modelo, las cámaras y el brazo en un solo ordenador.
