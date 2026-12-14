@@ -12,19 +12,19 @@ Le pides «coge el cubo verde» y el brazo lo busca entre cuatro, lo coge y lo d
 2. **Entrenar.** Con esas grabaciones, una red neuronal aprende qué movimiento toca según lo que ve y lo que se le pide.
 3. **Ejecutar.** Se quita el maestro. El modelo mira por las cámaras y mueve el seguidor él solo.
 
-Esto se llama **aprendizaje por imitación**. Todo se hace con [LeRobot](https://github.com/huggingface/lerobot), la librería de robótica de Hugging Face.
+Esto se llama **aprendizaje por imitación**. Se hace con [LeRobot](https://github.com/huggingface/lerobot), un programa gratuito y abierto para enseñar a robots.
 
 ## Resultados
 
-Se han probado tres modelos, de menos a más capaz:
+Se han probado tres **modelos**, que son tres tipos de red neuronal para robots. ACT es el más sencillo: aprende una tarea y siempre hace esa. SmolVLA y pi0.5 son más grandes y además leen una orden escrita.
 
-| Modelo | Tarea | ¿Entiende órdenes? | Resultado en el robot |
-|---|---|---|---|
-| **ACT** | Un solo cubo rojo a su recuadro | No, siempre hace lo mismo | ✅ Lo hace solo y con fluidez. Falla más si el cubo está en los extremos |
-| **SmolVLA** | El cubo del color pedido, entre cuatro | Sí, pero no las aprovecha | ❌ Lo deja en el recuadro correcto, pero casi siempre coge otro cubo |
-| **pi0.5** | El cubo del color pedido, entre cuatro | Sí | ✅ **11 de 11** en las primeras pruebas (azul 5, rojo 2, amarillo 2, verde 2) |
+| Modelo | Qué se le pide | Resultado en el robot |
+|---|---|---|
+| **ACT** | Nada: siempre lleva el único cubo, rojo, a su recuadro | ✅ Lo hace solo y con fluidez. Falla más si el cubo está en los extremos |
+| **SmolVLA** | El cubo de un color, entre cuatro | ❌ Casi siempre coge el cubo que no es, aunque lo deja en el recuadro correcto |
+| **pi0.5** | El cubo de un color, entre cuatro | ✅ Acertó las **11 pruebas** (azul 5, rojo 2, amarillo 2, verde 2) |
 
-SmolVLA y pi0.5 aprendieron con **las mismas 100 demostraciones**. Así que las grabaciones bastaban, y la diferencia está en el modelo y en cómo se entrenó cada uno. Son pocas pruebas todavía: el objetivo es llegar a 10 por color.
+SmolVLA y pi0.5 vieron las mismas 100 demostraciones, y aun así solo uno aprendió a distinguir el cubo. Son pocas pruebas todavía: el objetivo es llegar a 10 por color.
 
 <details>
 <summary>Ver la primera tarea: ACT con un solo cubo</summary>
@@ -34,47 +34,66 @@ SmolVLA y pi0.5 aprendieron con **las mismas 100 demostraciones**. Así que las 
 *GIF al doble de velocidad. [Ver a velocidad real](docs/media/demo_cubo_rojo.mp4).*
 </details>
 
-## Modelos y grabaciones
-
-Están publicados en Hugging Face y se pueden descargar sin cuenta:
-
-| Tarea | Grabaciones | Modelo |
-|---|---|---|
-| Cubos por color | [so101_colores](https://huggingface.co/datasets/Panchesco4/so101_colores): 100 demostraciones, 25 por color | [pi05_so101_colores](https://huggingface.co/Panchesco4/pi05_so101_colores) (pi0.5) |
-| Bloque rojo | [so101_bloque_rojo](https://huggingface.co/datasets/Panchesco4/so101_bloque_rojo): 40 demostraciones | [act_bloque_rojo](https://huggingface.co/Panchesco4/act_bloque_rojo) (ACT) |
-
-## El montaje
+## Qué hace falta
 
 | Pieza | Para qué |
 |---|---|
 | 2 brazos SO-101 | El maestro, que mueve la persona, y el seguidor, que hace la tarea |
 | 2 cámaras USB | Una en la pinza y otra arriba, que ve toda la mesa |
 | Tapete y 4 cubos | Los cubos van en el centro y cada color tiene su recuadro |
-| Portátil con RTX 4060 (8 GB) | Graba, mueve los brazos y ejecuta ACT y SmolVLA |
-| Equipo con más memoria | Ejecuta pi0.5, que no cabe en 8 GB. Aquí, un ASUS Ascent GX10 conectado por cable al portátil |
+| Ordenador con Ubuntu y tarjeta gráfica NVIDIA | Graba, mueve los brazos y ejecuta el modelo |
 
-Programas: Ubuntu 24.04 y LeRobot 0.7.0. Cada modelo se entrenó en un sitio: ACT en la nube de Hugging Face, SmolVLA en un portátil con RTX 4090 y pi0.5 en el GX10.
+**¿Qué tarjeta gráfica?** Depende de la tarea, por la memoria que ocupa cada modelo:
+- **Un solo cubo (ACT):** basta un portátil con 8 GB de memoria gráfica.
+- **Elegir por color (pi0.5):** no cabe en 8 GB. Aquí lo ejecuta un segundo equipo con más memoria, un ASUS Ascent GX10, conectado por cable al portátil que mueve el brazo.
 
-## Usar los scripts
+**¿Cuánto se tarda?** Las 100 demostraciones de colores suman unos 20 minutos de vídeo, más el tiempo de recolocar los cubos entre una y otra. Entrenar ACT llevó unos 18 minutos en la nube; SmolVLA, unas 5 horas en un portátil con RTX 4090, y pi0.5, unas 46 horas en el GX10.
 
-> Están hechos para **este** montaje. Con otros brazos o cámaras, cambia primero los puertos en `scripts/robots_comun.sh`.
+## Probarlo con tu robot
 
-**Antes de empezar**, con LeRobot instalado en un entorno de conda llamado `lerobot`, descarga el repositorio y copia los scripts a tu carpeta personal, que es donde se buscan unos a otros:
+> Los scripts están hechos para **este** montaje: tendrás que cambiar los nombres de tus brazos y cámaras.
+
+**1. Instala LeRobot 0.7.0** con [su guía](https://huggingface.co/docs/lerobot/installation), en un entorno de conda llamado `lerobot`.
+
+**2. Descarga este repositorio** y copia los scripts a tu carpeta personal, que es donde se buscan unos a otros:
 ```
 cd ~ && git clone https://github.com/FateEnjoyer/robot-aprendizaje-imitacion && cp robot-aprendizaje-imitacion/scripts/*.{sh,py} ~/
 ```
 
-| Quiero… | Comando |
-|---|---|
-| Calibrar los brazos (solo la primera vez) | `bash ~/calibrar.sh` |
-| Manejar el robot sin grabar | `bash ~/practicar.sh` |
-| Grabar 40 demostraciones del bloque rojo | `bash ~/grabar_bloque.sh 40` |
-| Grabar 25 demostraciones del cubo rojo entre cuatro | `bash ~/grabar_colores.sh red 25` |
-| Entrenar ACT en la nube | `bash ~/robot-aprendizaje-imitacion/scripts/entrenamiento/entrenar_en_hf.sh` |
-| Que el robot haga la tarea del bloque rojo (ACT) | `bash ~/probar_modelo.sh final 0` (descarga el modelo la primera vez) |
-| Pedirle colores con botones (pi0.5) | `bash ~/probar_pi05.sh panel`, con el modelo ya en marcha en el otro equipo |
+**3. Pon tus brazos y cámaras.** Esto enseña sus nombres:
+```
+ls /dev/serial/by-id/ /dev/v4l/by-path/
+```
+Cambia `F` (seguidor) y `L` (maestro) en `~/robots_comun.sh` y en `~/calibrar.sh`, y `PINZA` y `ARRIBA` en `~/robots_comun.sh`.
 
-`Ctrl+C` para el robot, que vuelve a su posición de reposo. Los colores van en inglés (`red`, `blue`, `green`, `yellow`) porque las órdenes se grabaron así.
+**4. Sigue este orden:**
+
+| Paso | Comando | Qué pasa |
+|---|---|---|
+| Calibrar | `bash ~/calibrar.sh` | Le enseñas a cada brazo hasta dónde llega. Te guía por la terminal. Solo la primera vez |
+| Practicar | `bash ~/practicar.sh` | Mueves el maestro y el seguidor te copia, sin grabar |
+| Grabar | `bash ~/grabar_bloque.sh 40` | Graba 40 demostraciones con un cubo rojo |
+| Entrenar | `bash ~/robot-aprendizaje-imitacion/scripts/entrenamiento/entrenar_en_hf.sh` | Entrena ACT en la nube de Hugging Face. Necesita cuenta y es de pago. Antes, sube tus grabaciones (abajo) |
+| Ejecutar | `bash ~/probar_modelo.sh final 0` | El robot lo hace solo. `final` es el modelo terminado y `0`, sin límite de tiempo |
+
+**Para usar tus grabaciones y no las de este proyecto:** súbelas con esta línea, cambiando `TU_USUARIO`:
+```
+hf upload TU_USUARIO/so101_bloque_rojo ~/datasets/so101_bloque_rojo --repo-type dataset
+```
+Después cambia `Panchesco4` por tu usuario en `DATASET` y `REPO_MODELO`, al principio de `entrenar_en_hf.sh`. Al terminar, copia tu modelo a `~/modelos/act_bloque_rojo/final/pretrained_model`. Si esa carpeta no existe, `probar_modelo.sh` descarga el de este proyecto, que se entrenó con otro brazo y otra mesa y en los tuyos puede fallar.
+
+Para parar, `Ctrl+C`: el brazo vuelve a su postura de reposo. No metas las manos mientras se mueve.
+
+**Para elegir por color** se graba con `bash ~/grabar_colores.sh red 25`, y lo mismo con `blue`, `green` y `yellow`. El modelo pi0.5 se pone en marcha en el equipo con más memoria (`scripts/servidor_pi05.sh`) y en el portátil se abre un panel con un botón por color: `bash ~/probar_pi05.sh panel`. Es la parte más atada a este montaje; antes de intentarlo, lee [qué dio problemas](docs/problemas.md#servirlo-por-red-lerobot-policy-server).
+
+## Modelos y grabaciones
+
+Están publicados en [Hugging Face](https://huggingface.co), una web para compartir modelos y datos de inteligencia artificial, y se pueden descargar sin cuenta:
+
+| Tarea | Grabaciones | Modelo |
+|---|---|---|
+| Cubos por color | [so101_colores](https://huggingface.co/datasets/Panchesco4/so101_colores): 100 demostraciones, 25 por color | [pi05_so101_colores](https://huggingface.co/Panchesco4/pi05_so101_colores) (pi0.5) |
+| Bloque rojo | [so101_bloque_rojo](https://huggingface.co/datasets/Panchesco4/so101_bloque_rojo): 40 demostraciones | [act_bloque_rojo](https://huggingface.co/Panchesco4/act_bloque_rojo) (ACT) |
 
 ## Saber más
 
