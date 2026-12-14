@@ -86,7 +86,7 @@ En los tres se cambiaron al azar el brillo y otros detalles de la imagen, para q
 
 ## Probarlo con tu robot
 
-> Los scripts están hechos para **este** montaje: tendrás que cambiar los nombres de tus brazos y cámaras.
+> Los scripts están hechos para **este** montaje: en el paso 3 se cambian por tus brazos y tus cámaras.
 
 **1. Instala LeRobot 0.7.0** con [su guía](https://huggingface.co/docs/lerobot/installation), en un entorno de conda llamado `lerobot`.
 
@@ -95,31 +95,11 @@ En los tres se cambiaron al azar el brillo y otros detalles de la imagen, para q
 cd ~ && git clone https://github.com/FateEnjoyer/robot-aprendizaje-imitacion && cp robot-aprendizaje-imitacion/scripts/*.{sh,py} ~/
 ```
 
-**3. Dile a los scripts cuáles son tus brazos y tus cámaras.** Ahora llevan escritos los de este proyecto, y cada aparato tiene un nombre distinto. Primero se averiguan y después se copian en dos archivos.
-
-*Averiguar los nombres.* Empieza con todo desenchufado y ve de uno en uno:
-
-| Enchufa solo… | Pega esto | Apunta lo que sale como |
-|---|---|---|
-| El brazo seguidor | `ls /dev/serial/by-id/*` | `F` |
-| El brazo maestro | `ls /dev/serial/by-id/*` | `L` |
-| La cámara de la pinza | `ls /dev/v4l/by-path/*-video-index0` | `PINZA` |
-| La cámara de arriba | `ls /dev/v4l/by-path/*-video-index0` | `ARRIBA` |
-
-Si el portátil tiene cámara propia, también sale: es la que aparece sin nada enchufado, no la apuntes. Si una cámara sale dos veces, usa la línea que no lleva `usbv2`. El nombre de una cámara depende del USB donde está, así que enchúfala siempre en el mismo.
-
-*Copiarlos.* Abre el primer archivo:
+**3. Dile a los scripts cuáles son tus brazos y tus cámaras.** Conéctalo todo, los dos brazos y las dos cámaras, y lanza este asistente:
 ```
-nano ~/robots_comun.sh
+bash ~/identificar.sh
 ```
-Cerca del principio están estas cuatro líneas. Cambia solo lo que va después de `F=`, de `L=` y de `readlink -f`:
-```
-F=/dev/serial/by-id/NOMBRE_DEL_SEGUIDOR
-L=/dev/serial/by-id/NOMBRE_DEL_MAESTRO
-PINZA=$(readlink -f /dev/v4l/by-path/NOMBRE_DE_LA_CÁMARA_DE_LA_PINZA)
-ARRIBA=$(readlink -f /dev/v4l/by-path/NOMBRE_DE_LA_CÁMARA_DE_ARRIBA)
-```
-Guarda con `Ctrl+O` y Enter, y sal con `Ctrl+X`. Después haz lo mismo con `nano ~/calibrar.sh`, que solo tiene `F` y `L`.
+Te va pidiendo que desenchufes cada aparato y lo vuelvas a enchufar. Así sabe cuál es cuál y lo apunta él solo. Se hace una vez; si después cambias una cámara de USB, repítelo.
 
 **4. Sigue este orden:**
 
