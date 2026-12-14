@@ -123,12 +123,12 @@ Para parar, `Ctrl+C`: el brazo vuelve a su postura de reposo. No metas las manos
 
 ## Modelos y grabaciones
 
-Están publicados en [Hugging Face](https://huggingface.co), una web para compartir modelos y datos de inteligencia artificial. Los de cubos por color se pueden descargar sin cuenta; los del bloque rojo aún son privados:
+Están publicados en [Hugging Face](https://huggingface.co), una web para compartir modelos y datos de inteligencia artificial. Se pueden descargar sin cuenta, menos el modelo ACT, que aún es privado:
 
 | Tarea | Grabaciones | Modelo |
 |---|---|---|
 | Cubos por color | [so101_colores](https://huggingface.co/datasets/Panchesco4/so101_colores): 100 demostraciones, 25 por color | [pi05_so101_colores](https://huggingface.co/Panchesco4/pi05_so101_colores) (pi0.5) |
-| Bloque rojo | `so101_bloque_rojo`: 40 demostraciones (privado) | `act_bloque_rojo` (ACT, privado) |
+| Bloque rojo | [so101_bloque_rojo](https://huggingface.co/datasets/Panchesco4/so101_bloque_rojo): 40 demostraciones | `act_bloque_rojo` (ACT, privado) |
 
 ## Saber más
 
