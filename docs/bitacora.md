@@ -75,3 +75,9 @@
 - **Coge el cubo de la zona azul, lo sube a 8 cm y lo vuelve a dejar** (`python ir_a_punto.py azul --bajar=1.5`).
 - Duda abierta: con posturas grabadas la ruta A solo vale donde se ha grabado una; su ventaja («esté donde esté») depende de que el cálculo acierte solo.
 
+
+## 14-dic-2026 · SmolVLA de colores: sabe dónde dejar, no cuál coger
+
+- Modelo de 30.000 pasos en el robot: deja los cubos en el recuadro pedido, pero **falla el color del cubo casi siempre** (~90 %, a ojo). A veces baja entre dos cubos, donde no hay nada, y si falla un agarre no se recupera.
+- **Prueba sin robot** con las imágenes de 89 de las 100 grabaciones: se pide cada color y se mira hacia dónde arranca la base. Con el color que se grabó, va al cubo pedido (correlación 0,81; la persona, 0,91). Con otro color sobre la misma imagen, **no va al cubo pedido (0,10)**.
+- **Lectura:** ha memorizado «esta disposición → este movimiento» en vez de «este color → este cubo». Causa probable: cada disposición se grabó con un solo color, así que la imagen bastaba para acertar al entrenar. El recuadro sí lo aprende porque está siempre en el mismo sitio.
