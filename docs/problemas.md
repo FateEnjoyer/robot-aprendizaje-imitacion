@@ -67,6 +67,11 @@ Formato: **síntoma** → causa → solución.
 - **Velocidad:** fine-tune completo, bf16, lote 32: **20,5 s/paso** con la gráfica al 96 % y 48 GB de memoria. No hay cuello de botella: es lo que da el chip. 30.000 pasos serían ~170 h.
 - **Cuántos pasos:** casos publicados de pi0.5 con SO-101 rinden mejor hacia 1.600-2.500 muestras por episodio y empeoran (memorizan) por encima de ~4.000. Para 100 episodios y lote 32: **5.000-8.000 pasos**. Lo mismo puede aplicar a SmolVLA a 30.000 pasos (9.600 muestras por episodio): probar también sus copias intermedias.
 
+### Servirlo por red (`lerobot-policy-server`)
+- **`Canonical feature names must exactly match policy input_features`:** pi0.5 se entrenó con una tercera cámara vacía y el servidor exige recibirla. Solución: servir una copia del `config.json` sin ella (`scripts/servidor_pi05.sh`); estaba enmascarada, no influye.
+- **Acierta menos por red (0,67 en vez de 0,91):** pi0.5 distingue las cámaras por su **posición** en `input_features`, no por su nombre. Al escribir esa copia se cambió el orden; el del entrenamiento es el del dataset (pinza, arriba). No da ningún error. Con el orden original: 0,84.
+- **`Remote inference request deadline exceeded`:** por wifi, las imágenes sin comprimir tardaban más de 5 s. Con `--inference.encoding=jpeg`, 0,3 s; por cable directo y sin comprimir, 0,22 s y sin picos. Comprimir no empeoró el acierto.
+
 ## Cinemática (A3)
 
 ### Al bajar a coger, un dedo queda encima del cubo

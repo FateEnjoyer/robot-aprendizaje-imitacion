@@ -15,7 +15,7 @@ flowchart TD
     B1["✅ B1 · ACT: un cubo, una tarea<br/>coge el bloque rojo"]
     B2["✅ B2 · SmolVLA con el dataset rojo<br/>experimento de 3 pruebas"]
     B3["✅ B3 · Dataset de colores<br/>todos los cubos, órdenes en inglés"]
-    B4["🔄 B4 · SmolVLA de colores<br/>obedece la orden"]
+    B4["🔄 B4 · Modelo VLA de colores<br/>obedece la orden"]
     A1["✅ A1 · Detectar cubos<br/>color y posición en la imagen"]
     A2["✅ A2 · Calibrar cámara y mesa<br/>píxel → cm"]
     A3["✅ A3 · Cinemática inversa<br/>la pinza toca un punto X,Y"]
@@ -52,10 +52,10 @@ flowchart TD
 - Órdenes **en inglés** (el modelo se preentrenó en inglés): «Pick up the <color> cube and place it in the <color> square» (red, blue, green, yellow).
 - **Hito:** unos 100 episodios grabados y revisados. *Cumplido el 11-dic: 100 episodios, revisados uno a uno.*
 
-### B4 · SmolVLA de colores 🔄
+### B4 · Modelo VLA de colores 🔄
 - **Hito:** con la misma mesa y órdenes distintas, coge el cubo pedido (medido sobre 10 pruebas por color).
 - 11-dic: SmolVLA entrenando en la RTX 4090 y **pi0.5 en paralelo** en el GX10, con el mismo dataset, para compararlos.
-- 14-dic: SmolVLA deja bien pero no distingue qué cubo coger; pi0.5 sí (prueba sin robot, ver [bitácora](bitacora.md)). pi0.5 no cabe en la RTX 4060: se sirve desde el GX10 (`scripts/servidor_pi05.yaml`) y el portátil mueve el brazo (`scripts/probar_pi05.sh`). **Pendiente: probarlo en el robot.**
+- 14-dic: SmolVLA deja bien pero no distingue qué cubo coger; pi0.5 sí (prueba sin robot, ver [bitácora](bitacora.md)). pi0.5 no cabe en la RTX 4060: se sirve desde el GX10 (`scripts/servidor_pi05.yaml`) y el portátil mueve el brazo (`scripts/probar_pi05.sh`). **En el robot: 10 de 10** (azul 5, rojo 2, amarillo 2, verde 1). Para cerrar el hito faltan pruebas hasta 10 por color.
 
 ## Ruta A: clásica
 

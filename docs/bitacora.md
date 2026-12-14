@@ -88,3 +88,6 @@
 |---|---|---|
 | SmolVLA, 30.000 pasos | 0,81 | 0,10 |
 | pi0.5, 8.000 pasos | 0,85 | **0,91** |
+
+- **pi0.5 en el robot: coge el color pedido y lo deja en su recuadro, 10 de 10 pruebas apuntadas** (azul 5, rojo 2, amarillo 2, verde 1). El modelo corre en el GX10 y el portátil manda imágenes y mueve el brazo, unidos por cable directo: 0,22 s por respuesta (cada una cubre 1,7 s de movimiento).
+- Antes hubo 2 pruebas por wifi y con las cámaras en orden equivocado en el servidor, sin contar en esas 10 (ver [problemas](problemas.md)). Corregido el orden, la prueba sin robot a través de la red pasa de 0,67 a 0,84.
