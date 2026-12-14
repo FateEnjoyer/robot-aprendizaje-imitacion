@@ -26,6 +26,13 @@ Se han probado tres **modelos**, que son tres tipos de red neuronal para robots.
 
 SmolVLA y pi0.5 vieron las mismas 100 demostraciones, y aun así solo uno aprendió a distinguir el cubo. Son pocas pruebas todavía: el objetivo es llegar a 10 por color.
 
+### ¿Qué modelo elegir?
+
+- **Siempre la misma tarea, con un solo objeto:** empieza por **ACT**. Se entrena en minutos y funciona en un portátil con 8 GB de memoria gráfica.
+- **Elegir un objeto según la orden, por ejemplo por color:** empieza por **pi0.5**. Con las mismas 100 demostraciones acertó donde SmolVLA fallaba. A cambio, necesita un equipo con más memoria y muchas más horas de entrenamiento.
+
+Es lo que ha funcionado en este montaje, no una comparación general: SmolVLA solo se probó con una configuración, con la parte de visión congelada (sin entrenar).
+
 <details>
 <summary>Ver la primera tarea: ACT con un solo cubo</summary>
 
@@ -43,11 +50,23 @@ SmolVLA y pi0.5 vieron las mismas 100 demostraciones, y aun así solo uno aprend
 | Tapete y 4 cubos | Los cubos van en el centro y cada color tiene su recuadro |
 | Ordenador con Ubuntu y tarjeta gráfica NVIDIA | Graba, mueve los brazos y ejecuta el modelo |
 
-**¿Qué tarjeta gráfica?** Depende de la tarea, por la memoria que ocupa cada modelo:
-- **Un solo cubo (ACT):** basta un portátil con 8 GB de memoria gráfica.
-- **Elegir por color (pi0.5):** no cabe en 8 GB. Aquí lo ejecuta un segundo equipo con más memoria, un ASUS Ascent GX10, conectado por cable al portátil que mueve el brazo.
+**¿Qué ordenador?** Lo que manda es la memoria gráfica, porque el modelo tiene que caber en ella. Estos son los equipos que se han usado:
 
-**¿Cuánto se tarda?** Las 100 demostraciones de colores suman unos 20 minutos de vídeo, más el tiempo de recolocar los cubos entre una y otra. Entrenar ACT llevó unos 18 minutos en la nube; SmolVLA, unas 5 horas en un portátil con RTX 4090, y pi0.5, unas 46 horas en el GX10.
+| Equipo | Memoria para el modelo | Para qué se usó |
+|---|---|---|
+| Portátil Acer Nitro, RTX 4060 | 8 GB | Grabar, mover el robot y ejecutar ACT y SmolVLA |
+| Portátil con RTX 4090 | 16 GB | Entrenar SmolVLA |
+| ASUS Ascent GX10, un miniordenador para inteligencia artificial | 128 GB, compartidos con el sistema | Entrenar pi0.5 (ocupó 48 GB) y ejecutarlo, conectado por cable al portátil que mueve el brazo |
+
+pi0.5 no cabe en 8 GB. Para ejecutarlo calculamos que bastan 12 GB o más, pero aún no se ha probado.
+
+**¿Cuánto se tarda?** Las 100 demostraciones de colores suman unos 20 minutos de vídeo, más el tiempo de recolocar los cubos entre una y otra. Entrenar después:
+
+| Modelo | Dónde | Tiempo |
+|---|---|---|
+| ACT | Nube de Hugging Face | Unos 18 minutos |
+| SmolVLA | Portátil con RTX 4090 | Unas 5 horas |
+| pi0.5 | ASUS Ascent GX10 | Unas 46 horas |
 
 ## Probarlo con tu robot
 
