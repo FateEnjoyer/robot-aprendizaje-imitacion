@@ -17,7 +17,7 @@ trap : INT   # Ctrl+C para el robot, pero no este script: luego pregunta el resu
 lerobot-rollout --strategy.type=base --policy.path="$M/pretrained_model" --policy.device=cuda --inference.type=rtc --inference.rtc.execution_horizon=20 \
   --robot.type=so101_follower --robot.port=$F --robot.id=bravo_follower --robot.cameras="$CAMS" \
   --rename_map='{"observation.images.arriba": "observation.images.camera1", "observation.images.pinza": "observation.images.camera2"}' \
-  --task="\"$ORDEN\"" --duration=$SEG --fps=30 --interpolation_multiplier=2 2>&1 | tee -a ~/probar_smolvla.log
+  --task="\"$ORDEN\"" --duration=$SEG --fps=30 --interpolation_multiplier=2 2>&1 | tee -ia ~/probar_smolvla.log   # -i: Ctrl+C para el robot, no el registro
 R=${PIPESTATUS[0]}
 trap - INT
 # 0 = terminó; 130 = parado con Ctrl+C. Otro código = no llegó a moverse (cámara ocupada, etc.): no se apunta nada
