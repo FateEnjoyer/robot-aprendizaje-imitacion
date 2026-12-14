@@ -84,7 +84,7 @@ pi0.5 no cabe en 8 GB. Para ejecutarlo calculamos que bastan 12 GB o más, pero 
 
 **Por qué 8.000 pasos en pi0.5:** en casos publicados con este mismo brazo, con muchos más pasos el modelo memoriza las grabaciones y empeora.
 
-En los tres se cambiaron al azar el brillo y otros detalles de la imagen, para que aguanten cambios de luz. Los ajustes completos están en el [`train_config.json` de pi0.5](https://huggingface.co/Panchesco4/pi05_so101_colores/blob/main/train_config.json) y en los scripts de [`scripts/entrenamiento`](scripts/entrenamiento).
+En los tres se cambiaron al azar el brillo y otros detalles de la imagen, para que aguanten cambios de luz. Los ajustes completos están en el `train_config.json` de los modelos publicados ([ACT](https://huggingface.co/Panchesco4/act_bloque_rojo/blob/main/train_config.json), [pi0.5](https://huggingface.co/Panchesco4/pi05_so101_colores/blob/main/train_config.json)) y en los scripts de [`scripts/entrenamiento`](scripts/entrenamiento).
 
 ## Probarlo con tu robot
 
@@ -123,7 +123,7 @@ Sin `EP_S=` duran 20 segundos. Es el máximo: si terminas antes, pulsa la flecha
 ```
 hf upload TU_USUARIO/so101_bloque_rojo ~/datasets/so101_bloque_rojo --repo-type dataset
 ```
-Después cambia `Panchesco4` por tu usuario en `DATASET` y `REPO_MODELO`, al principio de `entrenar_en_hf.sh`. Ese archivo trae los valores de otro intento: para repetir el entrenamiento que funcionó, pon los que indica su comentario del principio. Al terminar, copia tu modelo a `~/modelos/act_bloque_rojo/final/pretrained_model`. Si esa carpeta no existe, `probar_modelo.sh` intenta descargar el de este proyecto, que es privado, y falla.
+Después cambia `Panchesco4` por tu usuario en `DATASET` y `REPO_MODELO`, al principio de `entrenar_en_hf.sh`. Ese archivo trae los valores de otro intento: para repetir el entrenamiento que funcionó, pon los que indica su comentario del principio. Al terminar, copia tu modelo a `~/modelos/act_bloque_rojo/final/pretrained_model`. Si esa carpeta no existe, `probar_modelo.sh` descarga el de este proyecto, que se entrenó con otro brazo y otra mesa y en los tuyos puede fallar.
 
 Para parar, `Ctrl+C`: el brazo vuelve a su postura de reposo. No metas las manos mientras se mueve.
 
@@ -131,12 +131,12 @@ Para parar, `Ctrl+C`: el brazo vuelve a su postura de reposo. No metas las manos
 
 ## Modelos y grabaciones
 
-Están publicados en [Hugging Face](https://huggingface.co), una web para compartir modelos y datos de inteligencia artificial. Se pueden descargar sin cuenta, menos el modelo ACT, que aún es privado:
+Están publicados en [Hugging Face](https://huggingface.co), una web para compartir modelos y datos de inteligencia artificial. Se pueden descargar sin cuenta:
 
 | Tarea | Grabaciones | Modelo |
 |---|---|---|
 | Cubos por color | [so101_colores](https://huggingface.co/datasets/Panchesco4/so101_colores): 100 demostraciones, 25 por color | [pi05_so101_colores](https://huggingface.co/Panchesco4/pi05_so101_colores) (pi0.5) |
-| Bloque rojo | [so101_bloque_rojo](https://huggingface.co/datasets/Panchesco4/so101_bloque_rojo): 40 demostraciones | `act_bloque_rojo` (ACT, privado) |
+| Bloque rojo | [so101_bloque_rojo](https://huggingface.co/datasets/Panchesco4/so101_bloque_rojo): 40 demostraciones | [act_bloque_rojo](https://huggingface.co/Panchesco4/act_bloque_rojo) (ACT) |
 
 ## Saber más
 
