@@ -138,6 +138,17 @@ Están publicados en [Hugging Face](https://huggingface.co), una web para compar
 | Cubos por color | [so101_colores](https://huggingface.co/datasets/Panchesco4/so101_colores): 100 demostraciones, 25 por color | [pi05_so101_colores](https://huggingface.co/Panchesco4/pi05_so101_colores) (pi0.5) |
 | Bloque rojo | [so101_bloque_rojo](https://huggingface.co/datasets/Panchesco4/so101_bloque_rojo): 40 demostraciones | [act_bloque_rojo](https://huggingface.co/Panchesco4/act_bloque_rojo) (ACT) |
 
+Para descargarlos, con LeRobot instalado, abre una terminal, pega `conda activate lerobot` y después la línea que quieras. Cada una crea una carpeta donde estés:
+
+| Qué | Tamaño | Comando |
+|---|---|---|
+| Modelo de colores (pi0.5) | 9,4 GB | `hf download Panchesco4/pi05_so101_colores --local-dir pi05_so101_colores` |
+| Grabaciones de colores | 585 MB | `hf download Panchesco4/so101_colores --repo-type dataset --local-dir so101_colores` |
+| Modelo del bloque rojo (ACT) | 211 MB | `hf download Panchesco4/act_bloque_rojo --local-dir act_bloque_rojo` |
+| Grabaciones del bloque rojo | 366 MB | `hf download Panchesco4/so101_bloque_rojo --repo-type dataset --local-dir so101_bloque_rojo` |
+
+Para usar el robot basta con el modelo. Las grabaciones solo hacen falta para entrenar.
+
 ## Saber más
 
 | Documento | Qué cuenta |
