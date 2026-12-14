@@ -72,6 +72,12 @@ Formato: **síntoma** → causa → solución.
 - **Acierta menos por red (0,67 en vez de 0,91):** pi0.5 distingue las cámaras por su **posición** en `input_features`, no por su nombre. Al escribir esa copia se cambió el orden; el del entrenamiento es el del dataset (pinza, arriba). No da ningún error. Con el orden original: 0,84.
 - **`Remote inference request deadline exceeded`:** por wifi, las imágenes sin comprimir tardaban más de 5 s. Con `--inference.encoding=jpeg`, 0,3 s; por cable directo y sin comprimir, 0,22 s y sin picos. Comprimir no empeoró el acierto.
 
+### pi0.5 en el mismo ordenador que el brazo
+Encontrado leyendo el código de LeRobot 0.7.0 y con un brazo simulado, antes de probarlo en el robot.
+- **`--inference.type=rtc` con `rtc.enabled=false` haría retroceder el brazo:** pide el bloque siguiente cuando quedan 30 acciones y lo añade detrás sin recortar, así que repite cerca de 1 s de movimiento en cada cambio. Solución: `--inference.type=sync` (ejecuta 50 pasos, vuelve a mirar y calcula).
+- **Si una cámara se suelta en marcha, el brazo puede caer:** para volver a reposo LeRobot necesita leer las cámaras; si no puede, le quita la fuerza donde esté.
+- **Si la calibración de los motores no coincide con el archivo, el panel se queda en «Conectando…»:** LeRobot pregunta por la terminal y la pregunta no se ve. Solución: comprobarla antes de lanzar.
+
 ## Cinemática (A3)
 
 ### Al bajar a coger, un dedo queda encima del cubo

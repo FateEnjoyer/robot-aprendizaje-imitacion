@@ -55,7 +55,7 @@ flowchart TD
 ### B4 · Modelo VLA de colores 🔄
 - **Hito:** con la misma mesa y órdenes distintas, coge el cubo pedido (medido sobre 10 pruebas por color).
 - 11-dic: SmolVLA entrenando en la RTX 4090 y **pi0.5 en paralelo** en el GX10, con el mismo dataset, para compararlos.
-- 14-dic: SmolVLA deja bien pero no distingue qué cubo coger; pi0.5 sí (prueba sin robot, ver [bitácora](bitacora.md)). pi0.5 no cabe en la RTX 4060: se sirve desde el GX10 (`scripts/servidor_pi05.yaml`) y el portátil mueve el brazo (`scripts/probar_pi05.sh`). **En el robot: 11 de 11** (azul 5, rojo 2, amarillo 2, verde 2). Para cerrar el hito faltan pruebas hasta 10 por color.
+- 14-dic: SmolVLA deja bien pero no distingue qué cubo coger; pi0.5 sí (prueba sin robot, ver [bitácora](bitacora.md)). pi0.5 no cabe en la RTX 4060: se sirve desde el GX10 (`scripts/servidor_pi05.yaml`) y el portátil mueve el brazo (`scripts/probar_pi05.sh`). **En el robot: 11 de 11** (azul 5, rojo 2, amarillo 2, verde 2). [Vídeo](media/demo_colores_verde.mp4). Para cerrar el hito faltan pruebas hasta 10 por color.
 
 ## Ruta A: clásica
 
@@ -95,5 +95,5 @@ flowchart TD
 ### P · Panel de órdenes 🔄
 - **Aplicación nueva, aparte de `robot_app`** (que se queda solo para grabar). **Órdenes por texto libre** (no botones): escribes, por ejemplo, «grab the blue one» y el robot coge ese cubo y lo lleva a su recuadro. Más adelante, voz.
 - Es lo que distingue al VLA de ACT: entiende frases distintas a las del entrenamiento, no solo una lista fija de órdenes.
-- 14-dic: primera versión (`scripts/panel_ordenes.py`): botones y texto; el modelo se queda cargado (`lerobot-rollout --interactive=true`). Del texto se saca el color y se envía la frase con la que entrenó. **Falta:** probarla en el robot y medir si pi0.5 entiende frases libres.
+- 14-dic: primera versión (`scripts/panel_ordenes.py`): botones y texto; el modelo se queda cargado (`lerobot-rollout --interactive=true`). Del texto se saca el color y se envía la frase con la que entrenó. Hay una versión para un solo ordenador, con aviso de qué está conectado, en [`so101-pi05-cubos-por-color`](https://github.com/FateEnjoyer/so101-pi05-cubos-por-color). **Falta:** probarlas en el robot y medir si pi0.5 entiende frases libres.
 - Cuándo: en cuanto una de las dos rutas sepa coger por color (B4 o A5).

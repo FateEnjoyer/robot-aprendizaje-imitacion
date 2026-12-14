@@ -93,3 +93,9 @@
 - Antes hubo 2 pruebas por wifi y con las cámaras en orden equivocado en el servidor, sin contar en esas 11 (ver [problemas](problemas.md)). Corregido el orden, la prueba sin robot a través de la red pasa de 0,67 a 0,84.
 - **Panel de órdenes** (`bash ~/probar_pi05.sh panel`): página con un botón por color y una casilla de texto; el modelo y el brazo se quedan conectados y no hay que relanzar nada. Usa el modo `--interactive` de LeRobot. Entre una orden y otra el brazo vuelve a reposo, de donde salen todas las grabaciones. Ensayado con el modelo real y un brazo simulado; falta en el robot.
 - Publicados en Hugging Face: modelo [`pi05_so101_colores`](https://huggingface.co/Panchesco4/pi05_so101_colores) y dataset [`so101_colores`](https://huggingface.co/datasets/Panchesco4/so101_colores).
+- **Vídeo de una de las pruebas:** orden «green» con los cuatro cubos juntos; coge el verde, lo deja en su recuadro y vuelve a reposo.
+
+![pi0.5 coge el cubo verde entre cuatro](media/demo_colores_verde.gif)
+
+- **Versión portátil en un repositorio aparte:** [`so101-pi05-cubos-por-color`](https://github.com/FateEnjoyer/so101-pi05-cubos-por-color) (privado por ahora). Todo en un solo ordenador, sin GX10 ni red: `iniciar.sh` comprueba brazo, calibración, cámaras y modelo, y abre el panel, que enseña qué está conectado. Las cámaras se asignan una vez con un asistente, porque las dos tienen el mismo número de serie y solo se distinguen por el puerto.
+- Ensayada con el modelo real y un brazo simulado: no se mueve hasta recibir una orden, se mueve con ella y vuelve a reposo al cerrar. **Falta con el brazo y las cámaras de verdad, en un ordenador con gráfica de 12 GB o más** (la RTX 4060 no llega).
