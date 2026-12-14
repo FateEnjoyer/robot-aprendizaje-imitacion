@@ -113,6 +113,12 @@ Te va pidiendo que desenchufes cada aparato y lo vuelvas a enchufar. Así sabe c
 | Entrenar | `bash ~/robot-aprendizaje-imitacion/scripts/entrenamiento/entrenar_en_hf.sh` | Entrena ACT en la nube de Hugging Face. Necesita cuenta y es de pago. Antes, sube tus grabaciones (abajo) |
 | Ejecutar | `bash ~/probar_modelo.sh final 0` | El robot lo hace solo. `final` es el modelo terminado y `0`, sin límite de tiempo |
 
+**Para cambiar cuántas grabas y cuánto duran:** el número del final es la cantidad, y `EP_S=` delante son los segundos de cada una. Esto graba 60 demostraciones de 30 segundos:
+```
+EP_S=30 bash ~/grabar_bloque.sh 60
+```
+Sin `EP_S=` duran 20 segundos. Es el máximo: si terminas antes, pulsa la flecha derecha y se corta ahí. Con `grabar_colores.sh` funciona igual.
+
 **Para usar tus grabaciones y no las de este proyecto:** súbelas con esta línea, cambiando `TU_USUARIO`:
 ```
 hf upload TU_USUARIO/so101_bloque_rojo ~/datasets/so101_bloque_rojo --repo-type dataset
