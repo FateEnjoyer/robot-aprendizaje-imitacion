@@ -16,7 +16,7 @@
 - Se abandona el LeKiwi: montaje con **dos SO-101 fijos** (maestro + seguidor) sobre un tapete con recuadros.
 - Recalibración de los dos brazos y cámaras pinza + arriba.
 - **Grabados 40 episodios** de «coge el bloque rojo y déjalo en el recuadro rojo» (20 s cada uno, reset manual con la flecha derecha, avisos en pantalla).
-- Dataset subido a Hugging Face. Varios intentos de entrenamiento en HF Jobs (ver problemas); el que termina: **ACT, 20 000 pasos, lote 8, ~18 min**.
+- Dataset subido a Hugging Face. Varios intentos de entrenamiento en HF Jobs (ver problemas); el que termina: **ACT, 20 000 pasos, lote 8, ~18 min** (16 de entrenamiento; una H200).
 - App web propia (`robot_app`): cámaras en vivo, ajustes y botones de grabar/practicar.
 
 ## 10-dic-2026 · Primer modelo funcionando

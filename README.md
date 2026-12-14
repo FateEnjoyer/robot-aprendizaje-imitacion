@@ -60,13 +60,29 @@ Es lo que ha funcionado en este montaje, no una comparación general: SmolVLA so
 
 pi0.5 no cabe en 8 GB. Para ejecutarlo calculamos que bastan 12 GB o más, pero aún no se ha probado.
 
-**¿Cuánto se tarda?** Las 100 demostraciones de colores suman unos 20 minutos de vídeo, más el tiempo de recolocar los cubos entre una y otra. Entrenar después:
+**¿Cuánto se tarda en grabar?** Las 100 demostraciones de colores suman unos 20 minutos de vídeo, más el tiempo de recolocar los cubos entre una y otra.
 
-| Modelo | Dónde | Tiempo |
-|---|---|---|
-| ACT | Nube de Hugging Face | Unos 18 minutos |
-| SmolVLA | Portátil con RTX 4090 | Unas 5 horas |
-| pi0.5 | ASUS Ascent GX10 | Unas 46 horas |
+## Cómo se entrenó cada modelo
+
+| | ACT | SmolVLA | pi0.5 |
+|---|---|---|---|
+| Demostraciones | 40, con un cubo rojo | 100, con cuatro colores | Las mismas 100 |
+| Punto de partida | De cero | `smolvla_base`, ya entrenado con otros robots | `pi05_base`, ya entrenado con otros robots |
+| Tamaño del modelo | 52 millones de parámetros | 450 millones | 4.143 millones |
+| Parte que se entrena | Todo | Solo la que decide los movimientos, unos 100 millones. La que mira y lee queda congelada | Todo |
+| Pasos | 20.000 | 30.000 | 8.000 |
+| Lote (ejemplos por paso) | 8 | 32 | 32 |
+| Ritmo de aprendizaje | 1e-5 | 1e-4 | 2,5e-5 |
+| Movimientos que planea de una vez | 100 (3,3 s) | 50 (1,7 s) | 50 (1,7 s) |
+| Tarjeta gráfica | NVIDIA H200, en la nube | RTX 4090 de portátil | GB10, la del ASUS Ascent GX10 |
+| Velocidad | Unos 21 pasos por segundo | 1,7 pasos por segundo | 20,5 segundos por paso |
+| **Tiempo total** | **Unos 16 minutos** | **Unas 5 horas** | **Unas 46 horas** |
+
+**Por qué tardan tan distinto:** el tiempo es el número de pasos por lo que cuesta cada uno. pi0.5 da menos pasos que los demás, pero en cada uno ajusta unas 80 veces más parámetros que ACT y con cuatro veces más ejemplos. Además, cada modelo se entrenó en un equipo distinto, así que los tiempos no sirven para comparar las tarjetas entre sí.
+
+**Por qué 8.000 pasos en pi0.5:** en casos publicados con este mismo brazo, con muchos más pasos el modelo memoriza las grabaciones y empeora.
+
+En los tres se cambiaron al azar el brillo y otros detalles de la imagen, para que aguanten cambios de luz. Los ajustes completos están en el `train_config.json` de los modelos publicados ([ACT](https://huggingface.co/Panchesco4/act_bloque_rojo/blob/main/train_config.json), [pi0.5](https://huggingface.co/Panchesco4/pi05_so101_colores/blob/main/train_config.json)) y en los scripts de [`scripts/entrenamiento`](scripts/entrenamiento).
 
 ## Probarlo con tu robot
 
@@ -99,7 +115,7 @@ Cambia `F` (seguidor) y `L` (maestro) en `~/robots_comun.sh` y en `~/calibrar.sh
 ```
 hf upload TU_USUARIO/so101_bloque_rojo ~/datasets/so101_bloque_rojo --repo-type dataset
 ```
-Después cambia `Panchesco4` por tu usuario en `DATASET` y `REPO_MODELO`, al principio de `entrenar_en_hf.sh`. Al terminar, copia tu modelo a `~/modelos/act_bloque_rojo/final/pretrained_model`. Si esa carpeta no existe, `probar_modelo.sh` descarga el de este proyecto, que se entrenó con otro brazo y otra mesa y en los tuyos puede fallar.
+Después cambia `Panchesco4` por tu usuario en `DATASET` y `REPO_MODELO`, al principio de `entrenar_en_hf.sh`. Ese archivo trae los valores de otro intento: para repetir el entrenamiento que funcionó, pon los que indica su comentario del principio. Al terminar, copia tu modelo a `~/modelos/act_bloque_rojo/final/pretrained_model`. Si esa carpeta no existe, `probar_modelo.sh` descarga el de este proyecto, que se entrenó con otro brazo y otra mesa y en los tuyos puede fallar.
 
 Para parar, `Ctrl+C`: el brazo vuelve a su postura de reposo. No metas las manos mientras se mueve.
 
