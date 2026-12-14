@@ -1,0 +1,25 @@
+# pi0.5 servido por red (lerobot-policy-server, en el GX10) para probar_pi05.sh (en el Acer). La ruta del modelo y la IP
+# las pone quien lo lanza: --model.repo_or_path=... --zenoh.listen_endpoints='[tcp/IP:7447]'
+# Sin contraseña: solo en la red del taller.
+deployment: pi05_colores
+model: {repo_or_path: /ruta/al/modelo, device: cuda}
+execution:
+  supported_modes: [chunk, rtc_guided]   # el modo lo elige el cliente
+  action_fps: 30.0
+  rtc: {enabled: true, mode: guided, execution_horizon: 20}
+semantics: so101-grados-pinza-porcentaje
+robot_type: so101_follower
+features:   # nombres con los que se entrenó: arriba = base_0_rgb, pinza = left_wrist_0_rgb
+  - name: observation.state
+    shape: [6]
+    dtype: float32
+    names: [shoulder_pan.pos, shoulder_lift.pos, elbow_flex.pos, wrist_flex.pos, wrist_roll.pos, gripper.pos]
+    semantics: so101-grados-pinza-porcentaje
+  - {name: observation.images.base_0_rgb, shape: [480, 640, 3], dtype: uint8, kind: rgb, semantics: rgb-arriba}
+  - {name: observation.images.left_wrist_0_rgb, shape: [480, 640, 3], dtype: uint8, kind: rgb, semantics: rgb-pinza}
+action_feature:
+  name: action
+  shape: [6]
+  dtype: float32
+  names: [shoulder_pan.pos, shoulder_lift.pos, elbow_flex.pos, wrist_flex.pos, wrist_roll.pos, gripper.pos]
+  semantics: so101-grados-pinza-porcentaje

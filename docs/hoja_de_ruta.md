@@ -55,7 +55,7 @@ flowchart TD
 ### B4 · SmolVLA de colores 🔄
 - **Hito:** con la misma mesa y órdenes distintas, coge el cubo pedido (medido sobre 10 pruebas por color).
 - 11-dic: SmolVLA entrenando en la RTX 4090 y **pi0.5 en paralelo** en el GX10, con el mismo dataset, para compararlos.
-- Pendiente: pi0.5 no cabe en la RTX 4060. Para probarlo en el robot: inferencia remota (`lerobot-policy-server` en el GX10 y `lerobot-rollout --inference.type=remote` en el portátil, extra `lerobot[remote]`). Sin probar.
+- 14-dic: SmolVLA deja bien pero no distingue qué cubo coger; pi0.5 sí (prueba sin robot, ver [bitácora](bitacora.md)). pi0.5 no cabe en la RTX 4060: se sirve desde el GX10 (`scripts/servidor_pi05.yaml`) y el portátil mueve el brazo (`scripts/probar_pi05.sh`). **Pendiente: probarlo en el robot.**
 
 ## Ruta A: clásica
 
