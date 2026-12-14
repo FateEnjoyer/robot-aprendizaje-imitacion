@@ -82,3 +82,9 @@
 - **Prueba sin robot** con las imágenes de 89 de las 100 grabaciones: se pide cada color y se mira hacia dónde arranca la base. Con el color que se grabó, va al cubo pedido (correlación 0,81; la persona, 0,91). Con otro color sobre la misma imagen, **no va al cubo pedido (0,10)**.
 - **Lectura:** ha memorizado «esta disposición → este movimiento» en vez de «este color → este cubo». Causa probable: cada disposición se grabó con un solo color, así que la imagen bastaba para acertar al entrenar. El recuadro sí lo aprende porque está siempre en el mismo sitio.
 - **No son los pasos:** la misma prueba en las copias de 5.000, 10.000, 15.000, 20.000 y 25.000 da entre 0,02 y 0,11 con el color cambiado. Quedan el dataset y la visión congelada; pi0.5 (mismos datos, nada congelado) ayuda a separarlos. Prueba: `scripts/prueba_color.py`.
+- **pi0.5 (8.000 pasos, GX10), misma prueba: 0,85 con el color grabado y 0,91 con el color cambiado.** Sí va al cubo que se le pide, con los mismos datos: el dataset basta para aprender los colores y el límite está en SmolVLA tal como se entrenó (modelo más pequeño y visión congelada; sin separar cuál de las dos). Falta verlo en el robot.
+
+| Modelo | Color grabado | Color cambiado |
+|---|---|---|
+| SmolVLA, 30.000 pasos | 0,81 | 0,10 |
+| pi0.5, 8.000 pasos | 0,85 | **0,91** |
