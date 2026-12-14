@@ -60,13 +60,15 @@ Es lo que ha funcionado en este montaje, no una comparación general: SmolVLA so
 
 pi0.5 no cabe en 8 GB. Para ejecutarlo calculamos que bastan 12 GB o más, pero aún no se ha probado.
 
-**¿Cuánto se tarda en grabar?** Las 100 demostraciones de colores suman unos 20 minutos de vídeo, más el tiempo de recolocar los cubos entre una y otra.
+**¿Cuánto se tarda en grabar?** Cada demostración dura entre 8 y 25 segundos. Las 40 del bloque rojo suman unos 13 minutos, y las 100 de colores, unos 21. A eso hay que añadir el tiempo de recolocar los cubos entre una y otra.
 
 ## Cómo se entrenó cada modelo
 
 | | ACT | SmolVLA | pi0.5 |
 |---|---|---|---|
 | Demostraciones | 40, con un cubo rojo | 100, con cuatro colores | Las mismas 100 |
+| Duración de cada una | 20 s, siempre igual | 12 s de media (de 8 a 25 s): se corta al terminar | Igual |
+| Total grabado | 13 minutos | 21 minutos | Igual |
 | Punto de partida | De cero | `smolvla_base`, ya entrenado con otros robots | `pi05_base`, ya entrenado con otros robots |
 | Tamaño del modelo | 52 millones de parámetros | 450 millones | 4.143 millones |
 | Parte que se entrena | Todo | Solo la que decide los movimientos, unos 100 millones. La que mira y lee queda congelada | Todo |
@@ -107,7 +109,7 @@ Te va pidiendo que desenchufes cada aparato y lo vuelvas a enchufar. Así sabe c
 |---|---|---|
 | Calibrar | `bash ~/calibrar.sh` | Le enseñas a cada brazo hasta dónde llega. Te guía por la terminal. Solo la primera vez |
 | Practicar | `bash ~/practicar.sh` | Mueves el maestro y el seguidor te copia, sin grabar |
-| Grabar | `bash ~/grabar_bloque.sh 40` | Graba 40 demostraciones con un cubo rojo |
+| Grabar | `bash ~/grabar_bloque.sh 40` | Graba 40 demostraciones de 20 segundos con un cubo rojo. Entre una y otra espera a que recoloques el cubo: pulsa la flecha derecha para seguir. La izquierda repite la que estás grabando |
 | Entrenar | `bash ~/robot-aprendizaje-imitacion/scripts/entrenamiento/entrenar_en_hf.sh` | Entrena ACT en la nube de Hugging Face. Necesita cuenta y es de pago. Antes, sube tus grabaciones (abajo) |
 | Ejecutar | `bash ~/probar_modelo.sh final 0` | El robot lo hace solo. `final` es el modelo terminado y `0`, sin límite de tiempo |
 
