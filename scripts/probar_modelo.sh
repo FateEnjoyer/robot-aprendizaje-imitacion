@@ -8,7 +8,7 @@ if [ ! -f "$M/pretrained_model/model.safetensors" ]; then
   # en HF solo está el modelo final, en la raíz del repo
   [ "$PASO" = final ] || { echo "No está $M en local y en Hugging Face solo está el modelo final"; exit 1; }
   echo "Descargando el modelo final..."
-  hf download Panchesco4/act_bloque_rojo --include "*.json" "*.safetensors" --local-dir "$M/pretrained_model" || exit 1
+  hf download Panchesco4/act_bloque_rojo --include "*.json" --include "*.safetensors" --local-dir "$M/pretrained_model" || exit 1
 fi
 echo "Coloca el bloque en el recuadro central. El robot se movera SOLO durante $SEG s (0 = sin limite)."
 read -p "Pulsa Enter para empezar (Ctrl+C para parar en cualquier momento)..."
