@@ -3,7 +3,7 @@
 Brazo robótico **SO-101** que aprende una tarea copiando demostraciones humanas: se teleopera con un segundo brazo (maestro), se graban los episodios con dos cámaras, se entrena una red neuronal (**ACT**; para seguir órdenes de texto, los VLA **SmolVLA** y **pi0.5**) y el robot repite la tarea solo.
 
 **Primera tarea (hecha):** coger el bloque rojo y dejarlo en el recuadro de borde rojo. ACT la completa de forma autónoma y con movimiento fluido (10-dic-2026).
-**Fase actual (14-dic-2026):** 4 cubos de colores en la mesa y el robot coge el que pide la orden de texto. Con el mismo dataset de 100 episodios, **pi0.5 lo consigue (10 de 10 en las primeras pruebas)**; SmolVLA casi nunca acierta el color.
+**Fase actual (14-dic-2026):** 4 cubos de colores en la mesa y el robot coge el que pide la orden de texto. Con el mismo dataset de 100 episodios, **pi0.5 lo consigue (11 de 11 en las primeras pruebas)**; SmolVLA casi nunca acierta el color.
 
 ![El SO-101 coge el bloque rojo y lo deja en el recuadro, solo](docs/media/demo_cubo_rojo.gif)
 

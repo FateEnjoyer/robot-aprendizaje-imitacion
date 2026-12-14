@@ -55,7 +55,7 @@ flowchart TD
 ### B4 · Modelo VLA de colores 🔄
 - **Hito:** con la misma mesa y órdenes distintas, coge el cubo pedido (medido sobre 10 pruebas por color).
 - 11-dic: SmolVLA entrenando en la RTX 4090 y **pi0.5 en paralelo** en el GX10, con el mismo dataset, para compararlos.
-- 14-dic: SmolVLA deja bien pero no distingue qué cubo coger; pi0.5 sí (prueba sin robot, ver [bitácora](bitacora.md)). pi0.5 no cabe en la RTX 4060: se sirve desde el GX10 (`scripts/servidor_pi05.yaml`) y el portátil mueve el brazo (`scripts/probar_pi05.sh`). **En el robot: 10 de 10** (azul 5, rojo 2, amarillo 2, verde 1). Para cerrar el hito faltan pruebas hasta 10 por color.
+- 14-dic: SmolVLA deja bien pero no distingue qué cubo coger; pi0.5 sí (prueba sin robot, ver [bitácora](bitacora.md)). pi0.5 no cabe en la RTX 4060: se sirve desde el GX10 (`scripts/servidor_pi05.yaml`) y el portátil mueve el brazo (`scripts/probar_pi05.sh`). **En el robot: 11 de 11** (azul 5, rojo 2, amarillo 2, verde 2). Para cerrar el hito faltan pruebas hasta 10 por color.
 
 ## Ruta A: clásica
 
