@@ -107,3 +107,4 @@
 - **Cómo lo ve:** LeRobot 0.7.0 no avisa al terminar, así que el panel lee hombro, codo y pinza. Da el cubo por dejado cuando el brazo se ha alejado de reposo, ha tenido la pinza agarrando (entre 5 y 17) 1 s seguido y ha vuelto cerca de reposo con la pinza cerrada. Un agarre fallido cierra la pinza del todo y no cuenta.
 - **Umbrales sacados de las 100 grabaciones:** pasándolas por el panel, detecta el final en 93, siempre en los últimos 2,6 s y nunca antes de soltar. Las otras 7 se cortaron antes de volver a reposo.
 - Ensayado con un simulacro que reproduce grabaciones en lugar del brazo: hace la secuencia entera y cambia de cubo solo. **Falta en el robot.**
+- **Órdenes por voz:** botón Hablar en el panel. Vosk pasa la voz a texto en el propio ordenador, sin internet, y solo elige entre los colores y unas pocas palabras, así que casi no se equivoca. Funciona con el simulacro y el micrófono del portátil. Parar sigue solo en el botón.

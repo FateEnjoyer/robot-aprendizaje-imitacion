@@ -94,8 +94,9 @@ flowchart TD
 - La visión clásica localiza el cubo y la IA hace el agarre fino. Línea de investigación actual.
 
 ### P · Panel de órdenes 🔄
-- **Aplicación nueva, aparte de `robot_app`** (que se queda solo para grabar). **Órdenes por texto libre** (no botones): escribes, por ejemplo, «grab the blue one» y el robot coge ese cubo y lo lleva a su recuadro. Más adelante, voz.
+- **Aplicación nueva, aparte de `robot_app`** (que se queda solo para grabar). **Órdenes por texto libre** (no botones): escribes, por ejemplo, «grab the blue one» y el robot coge ese cubo y lo lleva a su recuadro. Voz desde el 15-dic.
 - Es lo que distingue al VLA de ACT: entiende frases distintas a las del entrenamiento, no solo una lista fija de órdenes.
 - 14-dic: primera versión (`scripts/panel_ordenes.py`): botones y texto; el modelo se queda cargado (`lerobot-rollout --interactive=true`). Del texto se saca el color y se envía la frase con la que entrenó. Hay una versión para un solo ordenador, con aviso de qué está conectado, en [`so101-pi05-cubos-por-color`](https://github.com/FateEnjoyer/so101-pi05-cubos-por-color). **Falta:** probarlas en el robot y medir si pi0.5 entiende frases libres.
 - 15-dic: secuencias («rojo, azul y verde») en la versión de un solo ordenador: pasa al siguiente cubo cuando detecta, por el brazo, que ha dejado el anterior, sin tiempo fijo. **Falta:** probarlo en el robot.
+- 15-dic: órdenes por voz con Vosk (local, sin internet), probadas con el simulacro. **Falta:** en el robot.
 - Cuándo: en cuanto una de las dos rutas sepa coger por color (B4 o A5).
