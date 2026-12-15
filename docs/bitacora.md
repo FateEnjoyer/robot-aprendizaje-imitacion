@@ -99,3 +99,11 @@
 
 - **Versión portátil en un repositorio aparte:** [`so101-pi05-cubos-por-color`](https://github.com/FateEnjoyer/so101-pi05-cubos-por-color) (privado por ahora). Todo en un solo ordenador, sin GX10 ni red: `iniciar.sh` comprueba brazo, calibración, cámaras y modelo, y abre el panel, que enseña qué está conectado. Las cámaras se asignan una vez con un asistente, porque las dos tienen el mismo número de serie y solo se distinguen por el puerto.
 - Ensayada con el modelo real y un brazo simulado: no se mueve hasta recibir una orden, se mueve con ella y vuelve a reposo al cerrar. **Falta con el brazo y las cámaras de verdad, en un ordenador con gráfica de 12 GB o más** (la RTX 4060 no llega).
+
+## 15-dic-2026 · Secuencias de colores en el panel
+
+- En [`so101-pi05-cubos-por-color`](https://github.com/FateEnjoyer/so101-pi05-cubos-por-color): escribes «rojo, azul y verde» y los hace en ese orden, volviendo a reposo entre uno y otro.
+- **Sin tiempo fijo por cubo:** con un límite de tiempo, un segundo intento de agarre que iba bien se cortaría y el cubo quedaría a medias. El panel pasa al siguiente cuando ve, por el brazo, que ha dejado el anterior.
+- **Cómo lo ve:** LeRobot 0.7.0 no avisa al terminar, así que el panel lee hombro, codo y pinza. Da el cubo por dejado cuando el brazo se ha alejado de reposo, ha tenido la pinza agarrando (entre 5 y 17) 1 s seguido y ha vuelto cerca de reposo con la pinza cerrada. Un agarre fallido cierra la pinza del todo y no cuenta.
+- **Umbrales sacados de las 100 grabaciones:** pasándolas por el panel, detecta el final en 93, siempre en los últimos 2,6 s y nunca antes de soltar. Las otras 7 se cortaron antes de volver a reposo.
+- Ensayado con un simulacro que reproduce grabaciones en lugar del brazo: hace la secuencia entera y cambia de cubo solo. **Falta en el robot.**
